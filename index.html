@@ -3,374 +3,176 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0f3d32">
-  <title>Ammar &amp; Brother Traders Shop — Live Khata &amp; Mill Stock</title>
+  <meta name="theme-color" content="#123b32">
+  <title>Ammar &amp; Brother Traders</title>
   <style>
-    :root{
-      --g:#0f3d32;--g2:#195c4b;--bg:#f2f6f4;--card:#fff;--line:#d6e2db;
-      --txt:#17221d;--muted:#5b6b63;--ok:#067647;--bad:#b42318;--warn:#9a5b00;
-    }
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.45}
-    header{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#09261f,var(--g));color:#fff;padding:14px 16px;box-shadow:0 2px 12px rgba(0,0,0,.14)}
-    .h-wrap{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-    header h1{margin:0;font-size:20px}
-    header p{margin:2px 0 0;font-size:12px;color:#d6ebe2}
-    .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:5px 10px;border-radius:999px;font-size:12px}
-    .chip.live{background:#12805c;border-color:#5eead4}
-    .wrap{max-width:1240px;margin:0 auto;padding:14px}
-    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
-    @media(min-width:780px){.kpis{grid-template-columns:repeat(4,1fr)}}
-    .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
-    .kpi small{color:var(--muted);font-size:12px;display:block}
-    .kpi strong{font-size:21px;display:block;margin-top:3px}
-    .kpi span{font-size:12px;color:var(--muted)}
-    .tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-    .tab{background:var(--card);color:var(--g);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
-    .tab.active{background:var(--g);color:#fff;border-color:var(--g)}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
-    .card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
-    .card-h h2{margin:0;font-size:17px}
-    .grid{display:grid;grid-template-columns:1fr;gap:11px}
-    @media(min-width:700px){.grid-2{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(4,1fr)}}
-    label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#22332b}
-    input,select,textarea{width:100%;padding:10px 11px;border:1px solid #c3d3c9;border-radius:10px;font-size:14px;background:#fff;color:var(--txt)}
-    button{border:0;border-radius:10px;padding:10px 14px;background:var(--g);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
-    button.sec{background:#e7f0eb;color:var(--g)}
-    button.ok{background:var(--ok);color:#fff}
-    button.bad{background:var(--bad);color:#fff}
-    button.sm{padding:6px 9px;font-size:12px;border-radius:8px}
-    .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-    .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-    table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
-    th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left}
-    th{background:#f1f6f3;font-weight:700}
-    tr:last-child td{border-bottom:0}
-    .ok-t{color:var(--ok);font-weight:700}
-    .bad-t{color:var(--bad);font-weight:700}
-    .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#e7f0eb;color:var(--g)}
-    .pill.bad{background:#fdeceb;color:var(--bad)}
-    .pill.ok{background:#e7f7ef;color:var(--ok)}
-    .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)}
-    .row:last-child{border-bottom:0}
-    .muted{color:var(--muted);font-size:12px}
+    body{margin:0;background:#f3f6f4;font-family:Arial,sans-serif;color:#17221d}
+    header{background:#123b32;color:#fff;padding:14px 16px}
+    header h1{margin:0;font-size:19px}
+    header p{margin:3px 0 0;font-size:12px;color:#d6ebe2}
+    .wrap{max-width:960px;margin:auto;padding:12px}
+    .top-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+    @media(min-width:680px){.top-grid{grid-template-columns:repeat(4,1fr)}}
+    .box{background:#fff;border:1px solid #d6e2db;border-radius:10px;padding:11px}
+    .box small{color:#5e6e66;font-size:12px}
+    .box strong{display:block;font-size:19px;margin-top:3px}
+    nav{display:flex;gap:6px;margin-bottom:10px;overflow:auto}
+    nav button{flex:1;min-width:90px;padding:10px;border:0;border-radius:9px;background:#dce7e1;color:#123b32;font-weight:700;font-size:13px;cursor:pointer}
+    nav button.active{background:#123b32;color:#fff}
+    .card{background:#fff;border:1px solid #d6e2db;border-radius:12px;padding:14px;margin-bottom:12px}
+    h2{margin:0 0 10px;font-size:16px}
+    label{display:block;font-size:12px;font-weight:700;margin:8px 0 3px}
+    input,select,textarea{width:100%;padding:10px;border:1px solid #c4d3ca;border-radius:8px;font-size:15px;background:#fff}
+    .row2{display:grid;grid-template-columns:1fr;gap:8px}
+    @media(min-width:640px){.row2{grid-template-columns:1fr 1fr}}
+    .btn{margin-top:10px;padding:11px 14px;border:0;border-radius:9px;background:#123b32;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+    .btn.sec{background:#e6efea;color:#123b32}
+    .btn.red{background:#b42318;color:#fff}
+    .btn.sm{margin-top:0;padding:6px 9px;font-size:12px}
+    .list-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #e6eee9}
+    .list-row:last-child{border-bottom:0}
+    .muted{color:#5e6e66;font-size:12px}
+    .ok{color:#067647;font-weight:700}
+    .bad{color:#b42318;font-weight:700}
     .hidden{display:none!important}
-    .alert{background:#fff6e5;border:1px solid #ecc684;color:#6c4200;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px}
-    .backdrop{position:fixed;inset:0;background:rgba(7,20,16,.68);display:flex;align-items:center;justify-content:center;padding:14px;z-index:70}
-    .modal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto}
-    .toast{position:fixed;bottom:16px;right:16px;background:#09261f;color:#fff;padding:10px 15px;border-radius:11px;font-size:13px;font-weight:700;z-index:90}
+    .acts{display:flex;gap:6px;flex-wrap:wrap}
+    .tbl{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+    th,td{padding:8px 6px;border-bottom:1px solid #e6eee9;text-align:left}
+    th{background:#f1f6f3}
   </style>
 </head>
 <body>
   <header>
-    <div class="h-wrap">
-      <div>
-        <h1>AMMAR &amp; BROTHER TRADERS SHOP</h1>
-        <p id="cloudBanner">Offline Mode (localStorage) • Paste Firebase Config in Cloud Tab for Live Multi-Worker Sync</p>
-      </div>
-      <div class="chips">
-        <span class="chip live" id="syncChip">Local Ready</span>
-        <span class="chip" id="workerChip">Worker: Shop Admin</span>
-        <span class="chip" id="limitChip">Customers 0/200 • Workers 0/5</span>
-      </div>
-    </div>
+    <h1>AMMAR &amp; BROTHER TRADERS</h1>
+    <p id="topInfo">Worker: Shop Admin • Offline + Cloud Ready</p>
   </header>
 
   <div class="wrap">
-    <div id="stockAlert" class="alert hidden"></div>
-
-    <section class="kpis">
-      <div class="kpi"><small>Today Sales (Cash + Udhar)</small><strong id="kSales">Rs 0</strong><span id="kBagsSold">0 bags sold</span></div>
-      <div class="kpi"><small>Today Est. Profit</small><strong id="kProfit">Rs 0</strong><span>Sale minus cost rate</span></div>
-      <div class="kpi"><small>Total Customer Udhar</small><strong id="kCredit">Rs 0</strong><span id="kReceived">Rs 0 cash/wasooli today</span></div>
-      <div class="kpi"><small>Remaining Stock</small><strong id="kStock">0 bags</strong><span>Auto-less on every sale</span></div>
-    </section>
-
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-t="khata">Sale / Udhar / Wasooli</button>
-      <button class="tab" data-t="entries">Entries (Edit / Delete)</button>
-      <button class="tab" data-t="mill">Mill Stock In</button>
-      <button class="tab" data-t="customers">Customers (200)</button>
-      <button class="tab" data-t="products">Products &amp; Rates</button>
-      <button class="tab" data-t="workers">Workers (5) &amp; Live</button>
-      <button class="tab" data-t="cloud">Cloud / Backup</button>
+    <div class="top-grid">
+      <div class="box"><small>Aaj Ki Sale</small><strong id="sSale">0</strong></div>
+      <div class="box"><small>Kul Udhar</small><strong id="sCredit">0</strong></div>
+      <div class="box"><small>Baqi Stock</small><strong id="sStock">0</strong></div>
+      <div class="box"><small>Customers / Workers</small><strong id="sCounts">0/200 • 0/5</strong></div>
     </div>
 
-    <!-- 1. KHATA / SALE / WASOOLI -->
-    <section id="t-khata" class="card">
-      <div class="card-h">
-        <h2>New Khata Entry (Cash Sale / Udhar Sale / Wasooli)</h2>
+    <nav id="nav">
+      <button data-p="khata" class="active">Khata / Sale</button>
+      <button data-p="entries">Edit / Delete</button>
+      <button data-p="stock">Stock &amp; Rate</button>
+      <button data-p="people">Customer / Worker</button>
+    </nav>
+
+    <!-- 1. KHATA / SALE -->
+    <section id="p-khata" class="card">
+      <h2>Sale / Udhar / Wasooli</h2>
+      <form id="khataForm">
+        <div class="row2">
+          <div><label>Customer</label><select id="kCust"></select></div>
+          <div><label>Product</label><select id="kProd"></select></div>
+          <div>
+            <label>Qisam</label>
+            <select id="kType">
+              <option value="credit">Udhar Sale (Stock kam + Khata +)</option>
+              <option value="cash">Naqad Sale (Stock kam)</option>
+              <option value="payment">Wasooli (Khata kam)</option>
+            </select>
+          </div>
+          <div><label>Bori (Bags)</label><input id="kBags" type="number" step="0.5" min="0" value="1" required></div>
+          <div><label>Raqam (Rs)</label><input id="kAmt" type="number" step="1" min="0" required></div>
+          <div><label>Note (Optional)</label><input id="kNote" placeholder="Slip / Truck"></div>
+        </div>
         <div class="acts">
-          <button class="sec sm" id="btnPushTop">Push Cloud</button>
-          <button class="sec sm" id="btnCsvTop">Export CSV</button>
-        </div>
-      </div>
-      <form id="khataForm" class="grid grid-3">
-        <div><label>Customer</label><select id="kCust" required></select></div>
-        <div><label>Product</label><select id="kProd" required></select></div>
-        <div>
-          <label>Entry Type</label>
-          <select id="kType">
-            <option value="credit">Udhar Sale (Credit — Stock Less + Balance +)</option>
-            <option value="cash">Cash Sale (Naqad — Stock Less)</option>
-            <option value="payment">Wasooli (Payment Received — Balance -)</option>
-          </select>
-        </div>
-        <div><label>Bags (Bori)</label><input type="number" id="kBags" min="0" step="0.5" value="1" required></div>
-        <div><label>Amount (Rs)</label><input type="number" id="kAmt" min="0" step="1" required></div>
-        <div><label>Details / Bill Note</label><input type="text" id="kNote" placeholder="e.g. Slip #104 / Truck"></div>
-        <div class="acts" style="grid-column:1/-1">
-          <button type="submit">Save &amp; Sync Entry</button>
-          <button type="reset" class="sec">Reset</button>
+          <button class="btn" type="submit">Save Entry</button>
+          <button class="btn sec" type="button" id="pushBtn">Sync Cloud</button>
+          <button class="btn sec" type="button" id="csvBtn">CSV</button>
         </div>
       </form>
     </section>
 
-    <!-- 2. ENTRIES (EDIT / DELETE) -->
-    <section id="t-entries" class="card hidden">
-      <div class="card-h">
-        <h2>All Entries (Edit / Delete with Auto Recalculate)</h2>
-        <div class="acts">
-          <input id="eSearch" placeholder="Search customer, product, note..." style="width:230px">
-          <select id="eFilter" style="width:165px">
-            <option value="all">All Types</option>
-            <option value="credit">Udhar Sale</option>
-            <option value="cash">Cash Sale</option>
-            <option value="payment">Wasooli</option>
-            <option value="mill_in">Mill Stock In</option>
-          </select>
-        </div>
-      </div>
-      <div class="tbl-wrap">
+    <!-- 2. EDIT / DELETE -->
+    <section id="p-entries" class="card hidden">
+      <h2>Entries (Edit / Delete)</h2>
+      <div class="tbl">
         <table>
-          <thead>
-            <tr><th>Date/Time</th><th>Customer</th><th>Product</th><th>Type</th><th>Bags</th><th>Amount</th><th>Worker</th><th>Note</th><th>Actions</th></tr>
-          </thead>
+          <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Type</th><th>Bags</th><th>Rs</th><th>Worker</th><th>Action</th></tr></thead>
           <tbody id="eBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 3. MILL STOCK IN -->
-    <section id="t-mill" class="card hidden">
-      <div class="card-h"><h2>Mill Stock In (Add Received Bags)</h2></div>
-      <form id="millForm" class="grid grid-3">
-        <div><label>Product</label><select id="mProd"></select></div>
-        <div><label>Bags Received from Mill</label><input type="number" id="mBags" min="0.5" step="0.5" placeholder="e.g. 100" required></div>
-        <div><label>Gate Pass / Mill Note</label><input id="mNote" placeholder="e.g. Mill Load #12"></div>
-        <div class="acts" style="grid-column:1/-1"><button type="submit" class="ok">+ Add Mill Stock</button></div>
+    <!-- 3. STOCK & RATE -->
+    <section id="p-stock" class="card hidden">
+      <h2>Mill Stock In (Bori Jama Karein)</h2>
+      <form id="millForm">
+        <div class="row2">
+          <div><label>Product</label><select id="mProd"></select></div>
+          <div><label>Bori Aayi</label><input id="mBags" type="number" step="0.5" min="0.5" required></div>
+        </div>
+        <button class="btn" type="submit">+ Stock Jama Karein</button>
       </form>
-      <div class="tbl-wrap" style="margin-top:14px">
-        <table>
-          <thead><tr><th>Product</th><th>Opening</th><th>Mill In (+)</th><th>Sold (-)</th><th>Remaining Stock</th><th>Cost</th><th>Sale Rate</th></tr></thead>
-          <tbody id="mBody"></tbody>
-        </table>
-      </div>
+
+      <h2 style="margin-top:18px">Nayi Product / Rate</h2>
+      <form id="prodForm">
+        <div class="row2">
+          <div><label>Naam</label><input id="pName" placeholder="e.g. Dairylac 24" required></div>
+          <div><label>Opening Stock</label><input id="pOpen" type="number" step="0.5" min="0" value="0"></div>
+          <div><label>Cost Rate</label><input id="pCost" type="number" min="0" required></div>
+          <div><label>Sale Rate</label><input id="pPrice" type="number" min="0" required></div>
+        </div>
+        <button class="btn" type="submit">+ Product Add</button>
+      </form>
+      <div id="pList" style="margin-top:12px"></div>
     </section>
 
-    <!-- 4. CUSTOMERS -->
-    <section id="t-customers" class="card hidden">
-      <div class="card-h">
-        <h2>Customers (<span id="cCount">0</span> / 200)</h2>
-        <input id="cSearch" placeholder="Search customer or phone..." style="width:250px">
-      </div>
-      <form id="cForm" class="grid grid-3">
-        <div><label>Customer Name</label><input id="cName" required></div>
-        <div><label>Phone</label><input id="cPhone" placeholder="03xx-xxxxxxx"></div>
-        <div><label>Opening Udhar (Rs)</label><input id="cOpen" type="number" value="0" step="1"></div>
-        <div class="acts" style="grid-column:1/-1"><button type="submit">+ Add Customer</button></div>
+    <!-- 4. CUSTOMER / WORKER / CLOUD -->
+    <section id="p-people" class="card hidden">
+      <h2>Naya Customer (Max 200)</h2>
+      <form id="custForm">
+        <div class="row2">
+          <div><label>Naam</label><input id="cName" required></div>
+          <div><label>Phone</label><input id="cPhone"></div>
+        </div>
+        <button class="btn" type="submit">+ Customer Add</button>
       </form>
-      <div id="cList" style="margin-top:12px"></div>
-    </section>
+      <div id="cList" style="margin-top:10px"></div>
 
-    <!-- 5. PRODUCTS -->
-    <section id="t-products" class="card hidden">
-      <div class="card-h"><h2>Feed Products &amp; Rates (Add Any New Product)</h2></div>
-      <form id="pForm" class="grid grid-4">
-        <div><label>Product Name</label><input id="pName" placeholder="e.g. Dairylac 24" required></div>
-        <div><label>Cost Rate (Rs)</label><input id="pCost" type="number" min="0" required></div>
-        <div><label>Sale Rate (Rs)</label><input id="pPrice" type="number" min="0" required></div>
-        <div><label>Opening Stock (Bags)</label><input id="pOpen" type="number" min="0" step="0.5" value="0"></div>
-        <div class="acts" style="grid-column:1/-1"><button type="submit">+ Add Product</button></div>
+      <h2 style="margin-top:18px">Workers (Max 5)</h2>
+      <form id="workForm">
+        <div class="row2">
+          <div><label>Naya Worker</label><input id="wName" required></div>
+          <div><label>Active Worker</label><select id="wActive"></select></div>
+        </div>
+        <button class="btn" type="submit">+ Worker Add</button>
       </form>
-      <div class="tbl-wrap" style="margin-top:14px">
-        <table>
-          <thead><tr><th>Name</th><th>Cost</th><th>Sale</th><th>Opening</th><th>Current Stock</th><th>Action</th></tr></thead>
-          <tbody id="pBody"></tbody>
-        </table>
-      </div>
-    </section>
+      <div id="wList" style="margin-top:10px"></div>
 
-    <!-- 6. WORKERS & LIVE PRESENCE -->
-    <section id="t-workers" class="card hidden">
-      <div class="card-h"><h2>Workers (<span id="wCount">0</span> / 5) &amp; Live Activity</h2></div>
-      <form id="wForm" class="grid grid-2">
-        <div><label>Add Worker Name</label><input id="wName" required></div>
-        <div><label>Active Worker (Shift)</label><select id="wActive"></select></div>
-        <div class="acts" style="grid-column:1/-1"><button type="submit">+ Add Worker</button></div>
-      </form>
-      <div id="wList" style="margin-top:12px"></div>
-      <div class="card-h" style="margin-top:16px"><h2>Live Worker Presence (shop_worker_presence)</h2></div>
-      <div id="presenceBox" class="muted">No remote presence updates yet.</div>
-    </section>
-
-    <!-- 7. CLOUD / BACKUP -->
-    <section id="t-cloud" class="card hidden">
-      <div class="card-h"><h2>Firebase Firestore Live Sync &amp; Backup</h2></div>
-      <p class="muted">Isolated collections: <strong>ammar_shop_khata</strong> &amp; <strong>shop_worker_presence</strong> (separate from Dealer Khata).</p>
-      <label>Firebase Config JSON</label>
-      <textarea id="fbJson" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
-      <div class="acts" style="margin-top:8px">
-        <button id="btnFbSave">Connect &amp; Start Live Sync</button>
-        <button class="sec" id="btnFbPull">Pull Latest Cloud</button>
-        <button class="sec" id="btnFbPush">Push Now</button>
-      </div>
-      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <h2 style="margin-top:18px">Cloud Sync (Optional Firebase)</h2>
+      <textarea id="fbCfg" rows="3" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
       <div class="acts">
-        <button class="sec" id="btnJsonDl">Download JSON Backup</button>
-        <button class="sec" id="btnCsv">Export CSV</button>
-        <button class="bad" id="btnReset">Reset All Data</button>
+        <button class="btn sec" type="button" id="saveFb">Save &amp; Connect</button>
+        <button class="btn sec" type="button" id="dlJson">Backup JSON</button>
       </div>
-      <label style="margin-top:12px">Restore JSON Backup</label>
-      <textarea id="restoreBox" rows="4" placeholder="Paste backup JSON here..."></textarea>
-      <div class="acts" style="margin-top:8px"><button class="sec" id="btnRestore">Restore Backup</button></div>
     </section>
   </div>
-
-  <!-- EDIT MODAL -->
-  <div id="editBackdrop" class="backdrop hidden">
-    <div class="modal">
-      <h3>Edit Entry (Auto Recalculates Stock &amp; Balance)</h3>
-      <form id="editForm" class="grid">
-        <input type="hidden" id="edId">
-        <div>
-          <label>Type</label>
-          <select id="edType">
-            <option value="credit">Udhar Sale</option>
-            <option value="cash">Cash Sale</option>
-            <option value="payment">Wasooli</option>
-            <option value="mill_in">Mill Stock In</option>
-          </select>
-        </div>
-        <div><label>Bags (Bori)</label><input id="edBags" type="number" min="0" step="0.5" required></div>
-        <div><label>Amount (Rs)</label><input id="edAmt" type="number" min="0" step="1" required></div>
-        <div><label>Note</label><input id="edNote"></div>
-        <div class="acts">
-          <button type="submit" class="ok">Update Entry</button>
-          <button type="button" class="sec" id="edCancel">Cancel</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    const STORE_KEY = 'ammar_brother_shop_v3';
-    const FB_KEY = 'ammar_brother_shop_fb_v3';
-    const COL_KHATA = 'ammar_shop_khata';
-    const COL_PRESENCE = 'shop_worker_presence';
-    const MAX_C = 200, MAX_W = 5;
-
-    const SEED_PRODUCTS = [
-      { id: 'p_dl22', name: 'Dairylac 22', cost: 4200, price: 4450, baseStock: 0, stock: 0 },
-      { id: 'p_dl18', name: 'Dairylac 18', cost: 3900, price: 4150, baseStock: 0, stock: 0 },
-      { id: 'p_meat', name: 'Meat (Dairylac)', cost: 4500, price: 4800, baseStock: 0, stock: 0 },
-      { id: 'p_khal', name: 'Khal', cost: 3600, price: 3850, baseStock: 0, stock: 0 },
-      { id: 'p_chokar', name: 'Chokar', cost: 2400, price: 2600, baseStock: 0, stock: 0 }
+    const KEY = 'ammar_simple_v1', FB_KEY = 'ammar_simple_fb_v1';
+    const COL_KHATA = 'ammar_shop_khata', COL_PRESENCE = 'shop_worker_presence';
+    const SEED_P = [
+      {id:'p1',name:'Dairylac 22',cost:4200,price:4450,base:0,stock:0},
+      {id:'p2',name:'Dairylac 18',cost:3900,price:4150,base:0,stock:0},
+      {id:'p3',name:'Meat',cost:4500,price:4800,base:0,stock:0},
+      {id:'p4',name:'Khal',cost:3600,price:3850,base:0,stock:0},
+      {id:'p5',name:'Chokar',cost:2400,price:2600,base:0,stock:0}
     ];
-
-    const freshState = () => ({
-      products: structuredClone(SEED_PRODUCTS),
-      customers: [{ id: 'c_walk', name: 'Walk-in Customer', phone: '', openingBalance: 0, balance: 0 }],
-      workers: [{ id: 'w_admin', name: 'Shop Admin' }],
-      activeWorkerId: 'w_admin',
-      entries: [],
-      updatedAt: Date.now()
-    });
-
-    let state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || freshState();
-    let db = null, fs = null, unsubState = null, unsubPresence = null, applyingRemote = false;
-
-    const byId = (arr, id) => arr.find(x => x.id === id);
-    const toast = (m) => {
-      const el = document.getElementById('toast');
-      el.textContent = m; el.classList.remove('hidden');
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    let state = JSON.parse(localStorage.getItem(KEY)||'null') || {
+      products: structuredClone(SEED_P),
+      customers: [{id:'c1',name:'Walk-in',phone:'',bal:0}],
+      workers: [{id:'w1',name:'Shop Admin'}],
+      activeWorker:'w1',
+      entries:[],
+      updatedAt:Date.now()
     };
-
-    function recalc() {
-      for (const p of state.products) {
-        p.baseStock = Number(p.baseStock ?? p.stock ?? 0);
-        p.millIn = 0; p.sold = 0; p.stock = p.baseStock;
-      }
-      for (const c of state.customers) {
-        c.openingBalance = Number(c.openingBalance ?? 0);
-        c.balance = c.openingBalance;
-      }
-      for (const e of state.entries) {
-        const p = byId(state.products, e.productId);
-        const c = byId(state.customers, e.customerId);
-        const b = Number(e.bags || 0), a = Number(e.amount || 0);
-        if (e.type === 'mill_in' && p) { p.millIn += b; p.stock += b; }
-        else if (e.type === 'cash' && p) { p.sold += b; p.stock -= b; }
-        else if (e.type === 'credit') {
-          if (p) { p.sold += b; p.stock -= b; }
-          if (c) c.balance += a;
-        } else if (e.type === 'payment' && c) c.balance -= a;
-      }
-    }
-
-    function save(push = true) {
-      state.updatedAt = Date.now();
-      recalc();
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      render();
-      if (push && !applyingRemote && db) pushCloud(true);
-    }
-
-    function render() {
-      const today = new Date().toISOString().slice(0, 10);
-      let sales = 0, profit = 0, bagsSold = 0, recv = 0;
-      for (const e of state.entries) {
-        if ((e.date || '').slice(0, 10) === today) {
-          if (e.type === 'cash' || e.type === 'credit') {
-            sales += Number(e.amount || 0);
-            bagsSold += Number(e.bags || 0);
-            const p = byId(state.products, e.productId);
-            profit += Number(e.amount || 0) - ((p ? Number(p.cost || 0) : 0) * Number(e.bags || 0));
-          }
-          if (e.type === 'cash' || e.type === 'payment') recv += Number(e.amount || 0);
-        }
-      }
-      const credit = state.customers.reduce((s, c) => s + Number(c.balance || 0), 0);
-      const stock = state.products.reduce((s, p) => s + Number(p.stock || 0), 0);
-
-      kSales.textContent = 'Rs ' + sales.toLocaleString();
-      kBagsSold.textContent = bagsSold + ' bags sold';
-      kProfit.textContent = 'Rs ' + Math.round(profit).toLocaleString();
-      kCredit.textContent = 'Rs ' + credit.toLocaleString();
-      kReceived.textContent = 'Rs ' + recv.toLocaleString() + ' cash/wasooli today';
-      kStock.textContent = stock + ' bags';
-
-      const aw = byId(state.workers, state.activeWorkerId) || state.workers[0];
-      workerChip.textContent = 'Worker: ' + (aw?.name || 'Shop Admin');
-      limitChip.textContent = `Customers ${state.customers.length}/${MAX_C} • Workers ${state.workers.length}/${MAX_W}`;
-
-      const low = state.products.filter(p => Number(p.stock || 0) <= 5);
-      stockAlert.classList.toggle('hidden', !low.length);
-      if (low.length) stockAlert.textContent = 'Low Stock: ' + low.map(p => `${p.name} (${p.stock} bags)`).join(', ');
-
-      const fill = (sel, arr, fn) => {
-        const prev = sel.value;
-        sel.innerHTML = arr.map(x => `<option value="${x.id}">${fn(x)}</option>`).join('');
-        if (prev && arr.some(x => x.id === prev)) sel.value = prev;
-      };
-      fill(kCust, state.customers, c => `${c.name} (Bal: Rs ${Number(c.balance || 0).toLocaleString()})`);
-      fill(kProd, state.products, p => `${p.name} — Rs ${p.price} (Stock: ${p.stock})`);
-      fill(mProd, state.products, p => `${p.name} (Stock: ${p.stock})`);
-      fill(wActive, state.workers, w => w.name);
-      wActive.value = state.activeWorkerId;
-
- 
+    let db=null, fs
