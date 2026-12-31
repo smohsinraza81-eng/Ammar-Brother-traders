@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32"><title>AMMAR &amp; BROTHER SHOP - Khata &amp; Stock</title>
+<style>
+:root{--g:#123b32;--bg:#f3f6f4;--line:#dce5df;--muted:#66736d;--red:#b42318;--green:#067647;--warn:#9a5b00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,system-ui,sans-serif;color:#17211c}
+header{background:var(--g);color:#fff;padding:17px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d7e8df;font-size:13px}
+main{max-width:1040px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:19px;margin-top:5px}
+.muted{color:var(--muted);font-size:13px}h2{font-size:18px;margin:0 0 12px}
+nav{display:flex;gap:7px;overflow:auto;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;font-size:14px}
+nav button,.secondary{background:#e7eee9;color:var(--g)}nav button.active{background:var(--g);color:#fff}
+label{display:block;font-size:13px;margin:9px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font-size:16px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}.hidden{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.row-item{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);gap:8px;cursor:pointer}
+.row-item:last-child{border:0}.row-item strong{display:block}
+.pill{font-size:12px;border-radius:20px;padding:4px 8px;background:#eaf2ed;white-space:nowrap}
+.due{color:var(--red)}.ok{color:var(--green)}.low{color:var(--warn);font-weight:700}
+.notice{background:#fff8e6;border:1px solid #f4d58b;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:740px}
+td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}th{background:#f1f5f2}
+.btn-sm{padding:6px 10px;font-size:12px;border-radius:7px}.empty{text-align:center;color:var(--muted);padding:20px 8px}
+.worker-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #e2eae5}
+.worker-row:last-child{border-bottom:0}
+.modal-backdrop{position:fixed;inset:0;background:rgba(12,24,19,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.modal-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="workerModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2 style="margin-bottom:6px">Worker Login</h2>
+    <p class="muted" style="margin:0 0 10px">شاپ کھاتہ شروع کرنے سے پہلے ورکر کا نام لکھیں (زیادہ سے زیادہ 5 ورکرز)۔</p>
+    <label for="workerNameInput">Worker ka naam</label>
+    <input id="workerNameInput" placeholder="Misal: Ali / Bilal" autocomplete="off">
+    <div class="actions"><button id="workerLoginBtn" style="width:100%">Login / Start</button></div>
+  </div>
+</div>
+
+<header>
+  <h1>AMMAR &amp; BROTHER SHOP</h1>
+  <p>Customer Khata, Mill Stock &amp; Daily Sale System</p>
+</header>
+
+<main>
+  <div class="notice" id="syncNotice">Live Cloud Sync ON: Shop data Firebase Firestore par sab workers (max 5) ke saath sync ho raha hai.</div>
+  <div class="actions" style="justify-content:space-between;margin:6px 0 8px">
+    <div id="workerBar" style="font-size:13px"></div>
+    <button class="secondary btn-sm" id="switchWorkerBtn" type="button">Switch Worker</button>
+  </div>
+  <div id="workerLoginLog" style="margin-bottom:10px;font-size:12px;opacity:0.92"></div>
+
+  <section class="stats">
+    <div class="stat"><small>Aaj Ka Nikla Maal</small><strong id="tSale">Rs. 0</strong></div>
+    <div class="stat"><small>Kul Baqaya Udhaar</small><strong id="tUdhaar" class="due">Rs. 0</strong></div>
+    <div class="stat"><small>Aaj Ki Naqd Wasooli</small><strong id="tCash" class="ok">Rs. 0</strong></div>
+    <div class="stat"><small>Aaj Ka Munafa</small><strong id="tProfit">Rs. 0</strong></div>
+  </section>
+
+  <nav>
+    <button class="active" data-tab="customers">Customers (200)</button>
+    <button data-tab="mill">Mill Stock In</button>
+    <button data-tab="prices">Product Rates</button>
+    <button data-tab="daily">Daily Summary</button>
+    <button data-tab="backup">Backup CSV</button>
+  </nav>
+
+  <!-- CUSTOMERS -->
+  <section id="customers" class="panel">
+    <h2>Customers Khata</h2>
+    <div class="grid">
+      <div><label>Customer ka naam</label><input id="cName" placeholder="Naam likhein"></div>
+      <div><label>Phone / Area (Optional)</label><input id="cPhone" placeholder="03xx / Gaon"></div>
+      <div><label>Opening Udhaar (Optional)</label><input id="cOpen" type="number" min="0" step=".01" placeholder="0"></div>
+    </div>
+    <div class="actions">
+      <button id="addCustomerBtn">+ Add Customer</button>
+      <span class="muted" id="cLimitText">0 / 200 customers</span>
+    </div>
+    <div style="margin-top:12px"><input id="cSearch" placeholder="Customer naam ya number se search karein..."></div>
+    <div id="customerList"></div>
+  </section>
+
+  <!-- CUSTOMER DETAIL -->
+  <section id="customerDetail" class="panel hidden">
+    <button class="secondary btn-sm" id="backToCustomers">← Wapas Customers</button>
+    <div class="actions" style="justify-content:space-between;margin-top:8px">
+      <div><h2 id="cdName" style="margin:0">Customer</h2><div class="muted" id="cdMeta"></div></div>
+      <div class="actions" style="margin:0">
+        <button class="secondary btn-sm" id="editCustomerBtn">Edit</button>
+        <button class="secondary btn-sm" id="deleteCustomerBtn">Delete</button>
+      </div>
+    </div>
+    <div class="stats" style="margin:12px 0">
+      <div class="stat"><small>Kul Sale</small><strong id="cdSale">Rs. 0</strong></div>
+      <div class="stat"><small>Kul Jama / Cash</small><strong id="cdPaid">Rs. 0</strong></div>
+      <div class="stat"><small>Maujooda Udhaar</small><strong id="cdBal" class="due">Rs. 0</strong></div>
+      <div class="stat"><small>Kul Munafa</small><strong id="cdProfit">Rs. 0</strong></div>
+    </div>
+
+    <h2>Nayi Sale / Payment Entry</h2>
+    <div class="grid">
+      <div><label>Date</label><input id="txDate" type="date"></div>
+      <div>
+        <label>Entry Type</label>
+        <select id="txType">
+          <option value="sale">Maal Sale (Naqd / Udhaar)</option>
+          <option value="payment">Payment Wasool Hui (Udhaar Kam)</option>
+        </select>
+      </div>
+      <div id="payModeBox">
+        <label>Payment Mode</label>
+        <select id="txMode">
+          <option value="udhaar">Udhaar (Khate mein jama)</option>
+          <option value="cash">Naqd (Cash Sale)</option>
+        </select>
+      </div>
+      <div id="prodBox">
+        <label>Product</label>
+        <select id="txProduct"></select>
+      </div>
+      <div id="qtyBox"><label>Quantity (Bori / Bags)</label><input id="txQty" type="number" min="0" step=".01" placeholder="Misal: 5"></div>
+      <div id="rateBox"><label>Sale Rate per Bag (Rs.)</label><input id="txRate" type="number" min="0" step=".01"></div>
+      <div id="costBox"><label>Apni Cost per Bag (Rs.)</label><input id="txCost" type="number" min="0" step=".01"></div>
+      <div id="payAmtBox" class="hidden"><label>Wasool Shuda Raqam (Rs.)</label><input id="txPayAmt" type="number" min="0" step=".01"></div>
+      <div class="full"><label>Tafseel / Note</label><input id="txNote" placeholder="Parchi no, gaadi, ya note"></div>
+    </div>
+    <p class="muted" id="txPreview">Product chunein — rate aur cost khud aa jayenge.</p>
+    <div class="actions"><button id="saveTxBtn">Save Entry</button></div>
+
+    <h2 style="margin-top:20px">Customer Ki Mukammal Tafseel</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Product</th><th>Qty</th><th>Rate</th><th>Total</th><th>Profit</th><th>Note</th><th>Worker</th><th>Action</th></tr></thead>
+        <tbody id="cdRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MILL STOCK IN -->
+  <section id="mill" class="panel hidden">
+    <h2>Mill Se Aaya Hua Maal (Stock In)</h2>
+    <div class="grid">
+      <div><label>Date</label><input id="mDate" type="date"></div>
+      <div><label>Product</label><select id="mProduct"></select></div>
+      <div><label>Aayi Hui Bori / Qty</label><input id="mQty" type="number" min="0" step=".01" placeholder="Misal: 100"></div>
+      <div><label>Mill Cost per Bag (Rs.)</label><input id="mCost" type="number" min="0" step=".01"></div>
+      <div class="full"><label>Mill / Bill Note</label><input id="mNote" placeholder="Bill no, truck no"></div>
+    </div>
+    <div class="actions"><button id="addMillBtn">+ Add Mill Stock</button></div>
+
+    <h2 style="margin-top:18px">Baqi Stock (Live Remaining)</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Product</th><th>Mill In</th><th>Sold Out</th><th>Baqi Bacha</th><th>Cost/Bag</th><th>Sale/Bag</th></tr></thead>
+        <tbody id="stockRows"></tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:18px">Mill Entries History</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Cost/Bag</th><th>Note</th><th>Worker</th></tr></thead>
+        <tbody id="millRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PRODUCT RATES -->
+  <section id="prices" class="panel hidden">
+    <h2>Products &amp; Price Management</h2>
+    <p class="muted">Har product ki apni cost aur aage sale price yahan set karein. Sale karte waqt yeh khud apply hogi.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Product</th><th>Apni Cost (Rs.)</th><th>Sale Price (Rs.)</th><th>Margin/Bag</th><th>Save</th></tr></thead>
+        <tbody id="priceRows"></tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:18px">Nayi Product Add Karein</h2>
+    <div class="grid">
+      <div><label>Product Name</label><input id="npName" placeholder="Misal: Dairylac 24 Number"></div>
+      <div><label>Cost (Rs.)</label><input id="npCost" type="number" min="0" step=".01"></div>
+      <div><label>Sale Price (Rs.)</label><input id="npSale" type="number" min="0" step=".01"></div>
+    </div>
+    <div class="actions"><button id="addProdBtn">+ Add Product</button></div>
+  </section>
+
+  <!-- DAILY SUMMARY -->
+  <section id="daily" class="panel hidden">
+    <h2>Daily Report</h2>
+    <div class="grid"><div><label>Date Chunein</label><input id="repDate" type="date"></div></div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><small>Nikla Hua Maal</small><strong id="rSale">Rs. 0</strong></div>
+      <div class="stat"><small>Naqd Sale</small><strong id="rCashSale">Rs. 0</strong></div>
+      <div class="stat"><small>Naya Udhaar</small><strong id="rNewUdhaar">Rs. 0</strong></div>
+      <div class="stat"><small>Munafa</small><strong id="rProfit">Rs. 0</strong></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Customer</th><th>Type</th><th>Product</th><th>Qty</th><th>Amount</th><th>Profit</th><th>Worker</th></tr></thead>
+        <tbody id="dailyRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BACKUP -->
+  <section id="backup" class="panel hidden">
+    <h2>Backup / Export CSV</h2>
+    <div class="actions">
+      <button id="expTx">Export All Transactions CSV</button>
+      <button class="secondary" id="expCust">Export Customers Balance CSV</button>
+      <button class="secondary" id="expStock">Export Stock Report CSV</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const KEY='ammar_shop_khata_v1';
+const MAX_CUSTOMERS=200;
+const MAX_WORKERS=5;
+const DEFAULT_PRODUCTS=[
+  {id:'dl22',name:'Dairylac 22 Number',cost:4500,sale:4700,millIn:0},
+  {id:'dl18',name:'Dairylac 18 Number',cost:4300,sale:4500,millIn:0},
+  {id:'dlmeat',name:'Dairylac Meat',cost:4600,sale:4850,millIn:0},
+  {id:'khal',name:'Khal',cost:3200,sale:3450,millIn:0},
+  {id:'chokar',name:'Chokar',cost:2100,sale:2300,millIn:0}
+];
+
+let shop=JSON.parse(localStorage.getItem(KEY)||'null')||{
+  products:JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
+  customers:[],
+  txs:[],
+  millLogs:[]
+};
+if(!Array.isArray(shop.products)||!shop.products.length)shop.products=JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+
+let activeCustId=null;
+let isRemote=false;
+window.latestShopWorkerPresence=[];
+const $=id=>document.getElementById(id);
+const num=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const rs=n=>'Rs. '+num(n);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getWorker=()=>(localStorage.getItem('ammar_shop_worker')||'').trim();
+
+function soldQtyByProduct(pid){
+  return shop.txs.filter(t=>t.type==='sale'&&t.productId===pid).reduce((a,t)=>a+Number(t.qty||0),0);
+}
+function remainingStock(p){
+  return Number(p.millIn||0)-soldQtyByProduct(p.id);
+}
+function custSums(cid){
+  const c=shop.customers.find(x=>x.id===cid);
+  const open=Number(c?.openingUdhaar||0);
+  const list=shop.txs.filter(t=>t.customerId===cid);
+  const sale=list.filter(t=>t.type==='sale').reduce((a,t)=>a+Number(t.amount||0),0);
+  const udhaarSale=list.filter(t=>t.type==='sale'&&t.mode==='udhaar').reduce((a,t)=>a+Number(t.amount||0),0);
+  const paid=list.filter(t=>t.type==='payment').reduce((a,t)=>a+Number(t.amount||0),0);
+  const profit=list.reduce((a,t)=>a+Number(t.profit||0),0);
+  const bal=open+udhaarSale-paid;
+  return {sale,paid,profit,bal};
+}
+
+function persist(action='sync'){
+  localStorage.setItem(KEY,JSON.stringify(shop));
+  renderAll();
+  if(!isRemote && typeof window.syncShopToCloud==='function')window.syncShopToCloud(shop,action);
+}
+window.applyRemoteShop=function(remote){
+  if(!remote)return;
+  isRemote=true;
+  shop={
+    products:Array.isArray(remote.products)&&remote.products.length?remote.products:JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
+    customers:Array.isArray(remote.customers)?remote.customers:[],
+    txs:Array.isArray(remote.txs)?remote.txs:[],
+    millLogs:Array.isArray(remote.millLogs)?remote.millLogs:[]
+  };
+  localStorage.setItem(KEY,JSON.stringify(shop));
+  renderAll();
+  isRemote=false;
+};
+
+function showTab(tab){
+  ['customers','customerDetail','mill','prices','daily','backup'].forEach(id=>$(id).classList.toggle('hidden',id!==tab));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  renderAll();
+}
+
+function openModal(pref=''){
+  $('workerNameInput').value=pref;
+  $('workerModal').classList.remove('hidden');
+  setTimeout(()=>$('workerNameInput').focus(),50);
+}
+function closeModal(){$('workerModal').classList.add('hidden')}
+
+function renderWorkerPresence(){
+  const bar=$('workerBar'),logBox=$('workerLoginLog');
+  const list=Array.isArray(window.latestShopWorkerPresence)?window.latestShopWorkerPresence:[];
+  const now=Date.now(),online=[];
+  const visible=list.slice(0,MAX_WORKERS);
+  const current=getWorker();
+  const rows=visible.map(w=>{
+    const seenMs=w.lastSeen?.toMillis?w.lastSeen.toMillis():(w.lastSeenMs||0);
+    const loginMs=w.lastLoginAt?.toMillis?w.lastLoginAt.toMillis():(w.lastLoginMs||0);
+    const isOnline=seenMs&&(now-seenMs<120000);
+    if(isOnline)online.push(w.name||'Worker');
+    const loginText=loginMs?new Date(loginMs).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'}):'-';
+    return `<div class="worker-row"><span>${isOnline?'🟢':'⚪'} <strong>${esc(w.name||'Worker')}</strong> — ${isOnline?'Online':'Offline'} (Login: ${loginText})</span><button class="secondary btn-sm" onclick="deleteShopWorker('${esc(w.id)}','${esc(w.name||'Worker')}')">Delete</button></div>`;
+  });
+  if(bar)bar.innerHTML=`<strong>Active Worker:</strong> ${esc(current||'None')} · <strong>Online (${online.length}/${MAX_WORKERS}):</strong> `+(online.length?online.map(esc).join(', '):'کوئی ورکر ابھی لائیو نہیں');
+  if(logBox)logBox.innerHTML=rows.join('')||'ابھی کسی ورکر کا لاگ ان ریکارڈ نہیں۔';
+}
+
+window.deleteShopWorker=async function(workerId,workerName){
+  if(!workerId)return;
+  if(!confirm(`کیا آپ ورکر "${workerName}" کو ڈیلیٹ کرنا چاہتے ہیں؟`))return;
+  if(typeof window.deleteShopWorkerFromCloud==='function'){
+    await window.deleteShopWorkerFromCloud(workerId);
+  }
+  window.latestShopWorkerPresence=(window.latestShopWorkerPresence||[]).filter(w=>w.id!==workerId);
+  renderWorkerPresence();
+};
+
+function fillProductSelects(){
+  const prevTx=$('txProduct').value, prevM=$('mProduct').value;
+  const opts=shop.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (Baqi: ${num(remainingStock(p))})</option>`).join('');
+  $('txProduct').innerHTML=opts;
+  $('mProduct').innerHTML=opts;
+  if(prevTx && shop.products.some(p=>p.id===prevTx))$('txProduct').value=prevTx;
+  if(prevM && shop.products.some(p=>p.id===prevM))$('mProduct').value=prevM;
+  syncTxProductRates();
+}
+function syncTxProductRates(){
+  const p=shop.products.find(x=>x.id===$('txProduct').value);
+  if(!p)return;
+  $('txRate').value=p.sale;
+  $('txCost').value=p.cost;
+  updateTxPreview();
+}
+function updateTxPreview(){
+  if($('txType').value==='payment'){
+    $('txPreview').textContent='Payment entry customer ke maujooda udhaar ko kam karegi.';
+    return;
+  }
+  const q=+$('txQty').value||0,r=+$('txRate').value||0,c=+$('txCost').value||0;
+  const amt=q*r,prof=q*(r-c);
+  $('txPreview').textContent=`Total: ${rs(amt)} | Munafa: ${rs(prof)} | Mode: ${$('txMode').value.toUpperCase()}`;
+}
+
+function renderTopStats(){
+  const today=new Date().toISOString().slice(0,10);
+  const tList=shop.txs.filter(t=>t.date===today);
+  const sale=tList.filter(t=>t.type==='sale').reduce((a,t)=>a+Number(t.amount||0),0);
+  const cash=tList.filter(t=>(t.type==='sale'&&t.mode==='cash')||t.type==='payment').reduce((a,t)=>a+Number(t.amount||0),0);
+  const profit=tList.reduce((a,t)=>a+Number(t.profit||0),0);
+  const totalUdhaar=shop.customers.reduce((a,c)=>a+Math.max(0,custSums(c.id).bal),0);
+  $('tSale').textContent=rs(sale);
+  $('tUdhaar').textContent=rs(totalUdhaar);
+  $('tCash').textContent=rs(cash);
+  $('tProfit').textContent=rs(profit);
+  renderWorkerPresence();
+}
+
+function renderCustomers(){
+  $('cLimitText').textContent=`${shop.customers.length} / ${MAX_CUSTOMERS} customers`;
+  $('addCustomerBtn').disabled=shop.customers.length>=MAX_CUSTOMERS;
+  const q=($('cSearch').value||'').toLowerCase();
+  const list=shop.customers.filter(c=>c.name.toLowerCase().includes(q)||String(c.no).includes(q)||String(c.phone||'').toLowerCase().includes(q));
+  $('customerList').innerHTML=list.map(c=>{
+    const s=custSums(c.id);
+    return `<div class="row-item" onclick="openCustomer('${c.id}')">
+      <div><strong>#${c.no} ${esc(c.name)}</strong><span class="muted">${esc(c.phone||'')}</span></div>
+      <div style="text-align:right"><strong class="${s.bal>0?'due':'ok'}">${rs(s.bal)}</strong><span class="pill">${s.bal>0?'Udhaar':'Clear'}</span></div>
+    </div>`;
+  }).join('')||'<div class="empty">Abhi koi customer add nahi hua.</div>';
+}
+
+window.openCustomer=id=>{
+  activeCustId=id;
+  ['customers','mill','prices','daily','backup'].forEach(x=>$(x).classList.add('hidden'));
+  $('customerDetail').classList.remove('hidden');
+  $('txDate').value=new Date().toISOString().slice(0,10);
+  fillProductSelects();
+  renderCustomerDetail();
+};
+
+function renderCustomerDetail(){
+  const c=shop.customers.find(x=>x.id===activeCustId);
+  if(!c)return;
+  const s=custSums(c.id);
+  $('cdName').textContent=c.name;
+  $('cdMeta').textContent=`Customer #${c.no} · ${c.phone||''}`;
+  $('cdSale').textContent=rs(s.sale);
+  $('cdPaid').textContent=rs(s.paid);
+  $('cdBal').textContent=rs(s.bal);
+  $('cdProfit').textContent=rs(s.profit);
+  const rows=shop.txs.filter(t=>t.customerId===c.id).slice().reverse();
+  $('cdRows').innerHTML=rows.map(t=>`<tr>
+    <td>${esc(t.date)}</td>
+    <td>${t.type==='sale'?esc(t.mode.toUpperCase()):'PAYMENT'}</td>
+    <td>${esc(t.productName||'-')}</td>
+    <td>${t.qty||'-'}</td>
+    <td>${t.rate?rs(t.rate):'-'}</td>
+    <td>${rs(t.amount)}</td>
+    <td>${rs(t.profit)}</td>
+    <td>${esc(t.note||'')}</td>
+    <td>${esc(t.worker||'')}</td>
+    <td><button class="secondary btn-sm" onclick="delTx('${t.id}')">Delete</button></td>
+  </tr>`).join('')||'<tr><td colspan="10">Koi entry nahi.</td></tr>';
+}
+
+function renderMillAndPrices(){
+  $('stockRows').innerHTML=shop.products.map(p=>{
+    const sold=soldQtyByProduct(p.id);
+    const rem=Number(p.millIn||0)-sold;
+    return `<tr>
+      <td><strong>${esc(p.name)}</strong></td>
+      <td>${num(p.millIn||0)}</td>
+      <td>${num(sold)}</td>
+      <td class="${rem<=5?'low':'ok'}">${num(rem)}</td>
+      <td>${rs(p.cost)}</td>
+      <td>${rs(p.sale)}</td>
+    </tr>`;
+  }).join('');
+
+  $('millRows').innerHTML=shop.millLogs.slice().reverse().map(m=>`<tr>
+    <td>${esc(m.date)}</td><td>${esc(m.productName)}</td><td>${num(m.qty)}</td><td>${rs(m.cost)}</td><td>${esc(m.note||'')}</td><td>${esc(m.worker||'')}</td>
+  </tr>`).join('')||'<tr><td colspan="6">Koi mill entry nahi.</td></tr>';
+
+  $('priceRows').innerHTML=shop.products.map(p=>`<tr>
+    <td><strong>${esc(p.name)}</strong></td>
+    <td><input id="pc_${p.id}" type="number" step=".01" value="${p.cost}" style="width:110px"></td>
+    <td><input id="ps_${p.id}" type="number" step=".01" value="${p.sale}" style="width:110px"></td>
+    <td>${rs(p.sale-p.cost)}</td>
+    <td><button class="secondary btn-sm" onclick="saveProdRate('${p.id}')">Save</button></td>
+  </tr>`).join('');
+}
+
+window.saveProdRate=id=>{
+  const p=shop.products.find(x=>x.id===id);
+  if(!p)return;
+  p.cost=+($(`pc_${id}`).value)||0;
+  p.sale=+($(`ps_${id}`).value)||0;
+  persist('update_rate');
+  alert('Rate save ho gaya.');
+};
+
+function renderDaily(){
+  const d=$('repDate').value||new Date().toISOString().slice(0,10);
+  const list=shop.txs.filter(t=>t.date===d);
+  const sale=list.filter(t=>t.type==='sale').reduce((a,t)=>a+Number(t.amount||0),0);
+  const cashSale=list.filter(t=>t.type==='sale'&&t.mode==='cash').reduce((a,t)=>a+Number(t.amount||0),0);
+  const newUdhaar=list.filter(t=>t.type==='sale'&&t.mode==='udhaar').reduce((a,t)=>a+Number(t.amount||0),0);
+  const profit=list.reduce((a,t)=>a+Number(t.profit||0),0);
+  $('rSale').textContent=rs(sale);$('rCashSale').textContent=rs(cashSale);$('rNewUdhaar').textContent=rs(newUdhaar);$('rProfit').textContent=rs(profit);
+  $('dailyRows').innerHTML=list.slice().reverse().map(t=>{
+    const c=shop.customers.find(x=>x.id===t.customerId);
+    return `<tr><td>${esc(t.date)}</td><td>${esc(c?.name||'Customer')}</td><td>${t.type==='sale'?t.mode.toUpperCase():'PAYMENT'}</td><td>${esc(t.productName||'-')}</td><td>${t.qty||'-'}</td><td>${rs(t.amount)}</td><td>${rs(t.profit)}</td><td>${esc(t.worker||'')}</td></tr>`;
+  }).join('')||'<tr><td colspan="8">Is date ki koi entry nahi.</td></tr>';
+}
+
+function renderAll(){
+  renderTopStats();
+  renderCustomers();
+  fillProductSelects();
+  renderMillAndPrices();
+  renderDaily();
+  if(activeCustId && !$('customerDetail').classList.contains('hidden'))renderCustomerDetail();
+}
+
+$('addCustomerBtn').onclick=()=>{
+  const name=$('cName').value.trim();
+  if(!name)return alert('Customer ka naam likhein.');
+  if(shop.customers.length>=MAX_CUSTOMERS)return alert('Maximum 200 customers allowed.');
+  const no=shop.customers.length?Math.max(...shop.customers.map(x=>x.no))+1:1;
+  const c={id:Date.now().toString(),no,name,phone:$('cPhone').value.trim(),openingUdhaar:+($('cOpen').value)||0};
+  shop.customers.push(c);
+  $('cName').value='';$('cPhone').value='';$('cOpen').value='';
+  persist('add_customer');
+  openCustomer(c.id);
+};
+
+$('backToCustomers').onclick=()=>{activeCustId=null;showTab('customers')};
+$('editCustomerBtn').onclick=()=>{
+  const c=shop.customers.find(x=>x.id===activeCustId);if(!c)return;
+  const n=prompt('Customer naam:',c.name);
+  if(n&&n.trim()){c.name=n.trim();persist('edit_customer')}
+};
+$('deleteCustomerBtn').onclick=()=>{
+  const c=shop.customers.find(x=>x.id===activeCustId);if(!c)return;
+  if(!confirm(`"${c.name}" aur is ki entries delete karni hain?`))return;
+  shop.customers=shop.customers.filter(x=>x.id!==activeCustId);
+  shop.txs=shop.txs.filter(t=>t.customerId!==activeCustId);
+  activeCustId=null;
+  persist('delete_customer');
+  showTab('customers');
+};
+
+$('txType').onchange=()=>{
+  const isPay=$('txType').value==='payment';
+  ['payModeBox','prodBox','qtyBox','rateBox','costBox'].forEach(id=>$(id).classList.toggle('hidden',isPay));
+  $('payAmtBox').classList.toggle('hidden',!isPay);
+  updateTxPreview();
+};
+$('txProduct').onchange=syncTxProductRates;
+$('txMode').onchange=updateTxPreview;
+['txQty','txRate','txCost'].forEach(id=>$(id).oninput=updateTxPreview);
+
+$('saveTxBtn').onclick=()=>{
+  const worker=getWorker()||'Worker';
+  const date=$('txDate').value||new Date().toISOString().slice(0,10);
+  if($('txType').value==='payment'){
+    const amt=+($('txPayAmt').value)||0;
+    if(amt<=0)return alert('Wasool shuda raqam likhein.');
+    shop.txs.push({id:Date.now().toString(),customerId:activeCustId,date,type:'payment',mode:'payment',amount:amt,profit:0,note:$('txNote').value.trim(),worker});
+    $('txPayAmt').value='';$('txNote').value='';
+    persist('add_payment');
+    alert('Payment save ho gayi.');
+    return;
+  }
+  const p=shop.products.find(x=>x.id===$('txProduct').value);
+  const qty=+($('txQty').value)||0;
+  const rate=+($('txRate').value)||0;
+  const cost=+($('txCost').value)||0;
+  if(!p||qty<=0||rate<=0)return alert('Product, quantity aur rate sahi likhein.');
+  const rem=remainingStock(p);
+  if(qty>rem && !confirm(`Warning: Stock mein sirf ${num(rem)} bori baqi hain. Phir bhi sale save karni hai?`))return;
+  shop.txs.push({
+    id:Date.now().toString(),customerId:activeCustId,date,type:'sale',mode:$('txMode').value,
+    productId:p.id,productName:p.name,qty,rate,cost,amount:qty*rate,profit:qty*(rate-cost),
+    note:$('txNote').value.trim(),worker
+  });
+  $('txQty').value='';$('txNote').value='';
+  persist('add_sale');
+  alert('Sale save ho gayi.');
+};
+
+window.delTx=id=>{
+  if(!confirm('Entry delete karni hai?'))return;
+  shop.txs=shop.txs.filter(t=>t.id!==id);
+  persist('delete_tx');
+};
+
+$('addMillBtn').onclick=()=>{
+  const p=shop.products.find(x=>x.id===$('mProduct').value);
+  const qty=+($('mQty').value)||0;
+  const cost=+($('mCost').value)||p?.cost||0;
+  if(!p||qty<=0)return alert('Mill se aayi quantity likhein.');
+  const date=$('mDate').value||new Date().toISOString().slice(0,10);
+  p.millIn=Number(p.millIn||0)+qty;
+  p.cost=cost;
+  shop.millLogs.push({id:Date.now().toString(),date,productId:p.id,productName:p.name,qty,cost,note:$('mNote').value.trim(),worker:getWorker()||'Worker'});
+  $('mQty').value='';$('mNote').value='';
+  persist('mill_stock_in');
+  alert('Mill stock add ho gaya.');
+};
+
+$('addProdBtn').onclick=()=>{
+  const name=$('npName').value.trim();
+  if(!name)return alert('Product naam likhein.');
+  shop.products.push({id:'p_'+Date.now(),name,cost:+($('npCost').value)||0,sale:+($('npSale').value)||0,millIn:0});
+  $('npName').value='';$('npCost').value='';$('npSale').value='';
+  persist('add_product');
+};
+
+function dlCsv(rows,name){
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);
+}
+$('expTx').onclick=()=>dlCsv([['Date','Customer','Type','Mode','Product','Qty','Amount','Profit','Note','Worker'],...shop.txs.map(t=>[t.date,shop.customers.find(c=>c.id===t.customerId)?.name,t.type,t.mode,t.productName,t.qty,t.amount,t.profit,t.note,t.worker])],'shop_transactions.csv');
+$('expCust').onclick=()=>dlCsv([['No','Name','Phone','Balance','Profit'],...shop.customers.map(c=>[c.no,c.name,c.phone,custSums(c.id).bal,custSums(c.id).profit])],'shop_customers.csv');
+$('expStock').onclick=()=>dlCsv([['Product','Mill In','Sold Out','Remaining','Cost','Sale'],...shop.products.map(p=>[p.name,p.millIn,soldQtyByProduct(p.id),remainingStock(p),p.cost,p.sale])],'shop_stock.csv');
+
+$('cSearch').oninput=renderCustomers;
+$('repDate').onchange=renderDaily;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('txDate').value=$('mDate').value=$('repDate').value=new Date().toISOString().slice(0,10);
+
+$('switchWorkerBtn').onclick=()=>openModal(getWorker());
+$('workerLoginBtn').onclick=()=>{
+  const n=$('workerNameInput').value.trim();
+  if(!n)return alert('Naam likhein.');
+  localStorage.setItem('ammar_shop_worker',n);
+  closeModal();
+  renderTopStats();
+  if(typeof window.syncShopWorkerPresence==='function')window.syncShopWorkerPresence(n,true);
+};
+$('workerNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('workerLoginBtn').click()});
+
+if(getWorker())closeModal();else openModal('');
+renderAll();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    collection,
+    setDoc,
+    deleteDoc,
+    getDocs,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAo82lslDkattmridGxZk8aJ3TyziuiffM",
+    authDomain: "ammar-brother-dairylac.firebaseapp.com",
+    projectId: "ammar-brother-dairylac",
+    storageBucket: "ammar-brother-dairylac.firebasestorage.app",
+    messagingSenderId: "71799930672",
+    appId: "1:71799930672:web:3117a14413b228414f92f5"
+  };
+
+  const MAX_WORKERS = 5;
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const shopDoc = doc(db, "ammar_shop_khata", "main_shop");
+  const presenceCol = collection(db, "shop_worker_presence");
+  let lastWrite = 0;
+
+  const devId = localStorage.getItem("ammar_shop_dev") || (() => {
+    const x = Math.random().toString(36).slice(2, 8);
+    localStorage.setItem("ammar_shop_dev", x);
+    return x;
+  })();
+
+  function getWorkerName() {
+    return (localStorage.getItem("ammar_shop_worker") || "").trim();
+  }
+
+  function getPresenceRef(name) {
+    const safeId = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "worker"}_${devId}`;
+    return doc(db, "shop_worker_presence", safeId);
+  }
+
+  window.deleteShopWorkerFromCloud = async function(workerId) {
+    try {
+      await deleteDoc(doc(db, "shop_worker_presence", workerId));
+    } catch (e) {
+      console.error("Shop worker delete error:", e);
+      alert("Worker delete karne mein masla aaya.");
+    }
+  };
+
+  window.syncShopWorkerPresence = async function(workerName, isLogin = false) {
+    const name = (workerName || getWorkerName()).trim();
+    if (!name) return;
+    try {
+      const ref = getPresenceRef(name);
+      const snap = await getDocs(presenceCol);
+      const existingIds = snap.docs.map(d => d.id);
+      if (!existingIds.includes(ref.id) && existingIds.length >= MAX_WORKERS) {
+        alert(`Maximum ${MAX_WORKERS} workers allow hain. Naya worker add karne ke liye kisi purane worker ko Delete karein.`);
+        return;
+      }
+      const payload = {
+        name,
+        lastSeen: serverTimestamp(),
+        lastSeenMs: Date.now()
+      };
+      if (isLogin) {
+        payload.lastLoginAt = serverTimestamp();
+        payload.lastLoginMs = Date.now();
+      }
+      await setDoc(ref, payload, { merge: true });
+    } catch (e) {
+      console.error("Shop presence sync error:", e);
+    }
+  };
+
+  if (getWorkerName()) window.syncShopWorkerPresence(getWorkerName(), true);
+  setInterval(() => { if (getWorkerName()) window.syncShopWorkerPresence(getWorkerName(), false); }, 45000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && getWorkerName()) window.syncShopWorkerPresence(getWorkerName(), false);
+  });
+
+  onSnapshot(presenceCol, snap => {
+    window.latestShopWorkerPresence = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (typeof renderWorkerPresence === "function") renderWorkerPresence();
+  });
+
+  window.syncShopToCloud = async function(state, action = "sync") {
+    try {
+      lastWrite = Date.now();
+      await setDoc(shopDoc, {
+        ...state,
+        lastWorker: getWorkerName() || "Worker",
+        lastAction: action,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } catch (e) {
+      console.error("Shop Firestore sync error:", e);
+    }
+  };
+
+  onSnapshot(shopDoc, snap => {
+    if (!snap.exists()) {
+      if (typeof window.syncShopToCloud === "function") {
+        window.syncShopToCloud(shop, "initial_seed");
+      }
+      return;
+    }
+    if (Date.now() - lastWrite < 1200) return;
+    const d = snap.data();
+    if (typeof window.applyRemoteShop === "function") {
+      window.applyRemoteShop({
+        products: d.products,
+        customers: d.customers,
+        txs: d.txs,
+        millLogs: d.millLogs
+      });
+    }
+  });
+</script>
+</body>
+</html>
