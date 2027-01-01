@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "534049643000",
+    "project_id": "ammar-brother-trader",
+    "storage_bucket": "ammar-brother-trader.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:534049643000:android:2062ac0a63e19a1c1d1e0d",
+        "android_client_info": {
+          "package_name": "com.ammarbrother.trader"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBrXhZmLJn8ZQEmYokxbmP1R1Bl44WNyok"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
