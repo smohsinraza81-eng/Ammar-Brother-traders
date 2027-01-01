@@ -22,10 +22,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Remove invalid mipmap-* folder if present
+        run: rm -rf app/src/main/res/mipmap-*
+
       - name: Apply launcher icon
         run: |
           ICON_SRC=""
-          for candidate in "ic_launcher.png" "app/src/main/ic_launcher.png" "app/src/main/assets/ic_launcher.png"; do
+          for candidate in "app/src/main/ic_launcher.png" "ic_launcher.png" "app/src/main/assets/ic_launcher.png"; do
             if [ -f "$candidate" ]; then
               ICON_SRC="$candidate"
               break
@@ -34,10 +37,12 @@ jobs:
 
           if [ -n "$ICON_SRC" ]; then
             echo "Using icon from: $ICON_SRC"
-            for dir in app/src/main/res/mipmap-*; do
-              mkdir -p "$dir"
-              cp -f "$ICON_SRC" "$dir/ic_launcher.png"
-              cp -f "$ICON_SRC" "$dir/ic_launcher_round.png"
+            for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              DIR="app/src/main/res/mipmap-$density"
+              if [ -d "$DIR" ]; then
+                cp -f "$ICON_SRC" "$DIR/ic_launcher.png"
+                cp -f "$ICON_SRC" "$DIR/ic_launcher_round.png"
+              fi
             done
           else
             echo "No ic_launcher.png found, skipping icon copy"
