@@ -9,17 +9,23 @@
     *{box-sizing:border-box}
     body{margin:0;background:#f3f6f4;font-family:Arial,sans-serif;color:#17221d}
     header{background:#123b32;color:#fff;padding:14px 16px}
-    .h-row{max-width:940px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    .h-row{max-width:960px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
     header h1{margin:0;font-size:19px}
     header p{margin:3px 0 0;font-size:12px;color:#d6ebe2}
     .worker-box{display:flex;align-items:center;gap:6px}
     .worker-box select{padding:7px 10px;border-radius:8px;border:0;font-size:13px;font-weight:700}
-    .wrap{max-width:940px;margin:auto;padding:12px}
+    .wrap{max-width:960px;margin:auto;padding:12px}
     .top-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
     @media(min-width:680px){.top-cards{grid-template-columns:repeat(4,1fr)}}
     .kpi{background:#fff;border:1px solid #d5e2da;border-radius:12px;padding:12px}
     .kpi small{color:#5e6e66;font-size:12px;display:block}
     .kpi strong{font-size:21px;display:block;margin-top:4px}
+    .workers-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+    @media(min-width:760px){.workers-strip{grid-template-columns:repeat(5,1fr)}}
+    .w-card{background:#fff;border:1.5px solid #d5e2da;border-radius:10px;padding:9px 10px}
+    .w-card.active{border-color:#067647;background:#eef8f2}
+    .w-card strong{display:block;font-size:13px}
+    .w-card small{display:block;font-size:11px;color:#5e6e66;margin-top:2px}
     .stock-banner{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
     @media(min-width:680px){.stock-banner{grid-template-columns:repeat(3,1fr)}}
     .stock-kpi{background:#eef6f1;border:2px solid #123b32;border-radius:12px;padding:13px}
@@ -63,16 +69,20 @@
     <div class="h-row">
       <div>
         <h1>AMMAR &amp; BROTHER TRADERS</h1>
-        <p id="topStatus">Offline Local • Paste Firebase JSON in Stock tab for Live Sync</p>
+        <p id="topStatus">Offline Local • Paste Firebase JSON in Stock tab for Live Worker Presence</p>
       </div>
       <div class="worker-box">
-        <span style="font-size:12px">Worker:</span>
+        <span style="font-size:12px">Active Worker:</span>
         <select id="headerWorker"></select>
       </div>
     </div>
   </header>
 
   <div class="wrap">
+    <!-- 5 WORKERS LIVE PRESENCE STRIP -->
+    <div class="workers-strip" id="workersStrip"></div>
+
+    <!-- TOP BIG AMOUNTS -->
     <div class="top-cards">
       <div class="kpi"><small>Kul Udhar (Credit)</small><strong id="bigCredit" class="bad">Rs 0</strong></div>
       <div class="kpi"><small>Kul Naqad (Cash)</small><strong id="bigCash" class="ok">Rs 0</strong></div>
@@ -123,7 +133,7 @@
           </div>
           <div><label>Bori (1, 10, 15, 50)</label><input id="entryBags" type="number" step="0.5" min="0" value="1" required></div>
           <div><label>1 Bori Ki Raqam (Rate)</label><input id="entryRate" type="number" step="1" min="0" value="4700" required></div>
-          <div><label>Total Raqam (Auto)</label><input id="entryAmt" type="number" step="1" min="0" required></div>
+          <div><label>Total Raqam (Auto)</label><input id="entryAmt" type="number" step="1" min="0" value="4700" required></div>
           <div><label>Note (Optional)</label><input id="entryNote" placeholder="Slip / Truck"></div>
 
           <div class="calc-box" style="grid-column:1/-1">
@@ -163,7 +173,7 @@
       <h2 style="margin-top:16px">Mill Stock History (Ghalat Entry Delete Karein)</h2>
       <div id="millHistory"></div>
 
-      <h2 style="margin-top:16px">5 Workers (Naam Badlein)</h2>
+      <h2 style="margin-top:16px">5 Workers (Naam Badlein &amp; Last Opened Time)</h2>
       <div id="workerNames"></div>
 
       <h2 style="margin-top:16px">Online Sync (Firebase JSON)</h2>
@@ -176,14 +186,14 @@
   </div>
 
   <script type="module">
-    const KEY = 'ammar_short_v10', FB_KEY = 'ammar_short_fb_v10';
+    const KEY = 'ammar_short_v11', FB_KEY = 'ammar_short_fb_v11';
     const COL_KHATA = 'ammar_shop_khata', COL_PRESENCE = 'shop_worker_presence';
     const DEFAULT_WORKERS = [
-      { id: 'w1', name: 'Worker 1' },
-      { id: 'w2', name: 'Worker 2' },
-      { id: 'w3', name: 'Worker 3' },
-      { id: 'w4', name: 'Worker 4' },
-      { id: 'w5', name: 'Worker 5' }
+      { id: 'w1', name: 'Worker 1', lastSeen: '' },
+      { id: 'w2', name: 'Worker 2', lastSeen: '' },
+      { id: 'w3', name: 'Worker 3', lastSeen: '' },
+      { id: 'w4', name: 'Worker 4', lastSeen: '' },
+      { id: 'w5', name: 'Worker 5', lastSeen: '' }
     ];
     const DEFAULT_STOCK = {
       '22 Number': { baseBags: 0, bags: 0, rate: 4700 },
@@ -194,14 +204,12 @@
     };
 
     const $ = (id) => document.getElementById(id);
+    const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     function loadSavedState() {
-      const keys = [KEY, 'ammar_short_v9', 'ammar_short_v8', 'ammar_short_v7', 'ammar_short_v6', 'ammar_short_v5'];
+      const keys = [KEY, 'ammar_short_v10', 'ammar_short_v9', 'ammar_short_v8', 'ammar_short_v7', 'ammar_short_v6', 'ammar_short_v5'];
       for (const k of keys) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (raw) return JSON.parse(raw);
-        } catch {}
+        try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch {}
       }
       return null;
     }
@@ -218,11 +226,22 @@
 
     if (!Array.isArray(state.workers) || state.workers.length !== 5) {
       const old = Array.isArray(state.workers) ? state.workers : [];
-      state.workers = DEFAULT_WORKERS.map((dw, i) => old[i] ? { id: dw.id, name: old[i].name || dw.name } : dw);
+      state.workers = DEFAULT_WORKERS.map((dw, i) => ({
+        id: dw.id,
+        name: old[i]?.name || dw.name,
+        lastSeen: old[i]?.lastSeen || ''
+      }));
       if (!state.workers.some(w => w.id === state.activeWorker)) state.activeWorker = 'w1';
     }
 
-    let db = null, fs = null, unsub = null, lockRemote = false;
+    let db = null, fs = null, unsubState = null, unsubWorkers = [], lockRemote = false;
+
+    function markActiveWorkerOpened() {
+      const w = state.workers.find(x => x.id === state.activeWorker) || state.workers[0];
+      if (!w) return;
+      w.lastSeen = nowTime();
+      w.lastSeenAt = Date.now();
+    }
 
     function switchTab(t) {
       const isCust = t === 'cust';
@@ -252,15 +271,7 @@
         .reduce((s, e) => s + (e.type === 'credit' ? Number(e.amount || 0) : e.type === 'payment' ? -Number(e.amount || 0) : 0), 0);
     }
 
-    function save(push = true) {
-      state.updatedAt = Date.now();
-      recalcStock();
-      localStorage.setItem(KEY, JSON.stringify(state));
-      render();
-      if (push && !lockRemote && db) pushCloud(true);
-    }
-
-    function calcAutoTotal() {
+    function computeAutoAmount() {
       const eType = $('entryType').value;
       const bags = Number($('entryBags').value || 0);
       const rate = Number($('entryRate').value || 0);
@@ -275,6 +286,14 @@
       $('calcFormula').textContent = `${bags} bori × Rs ${rate.toLocaleString()} =`;
       $('calcTotal').textContent = 'Rs ' + total.toLocaleString();
       return total;
+    }
+
+    function save(push = true) {
+      state.updatedAt = Date.now();
+      recalcStock();
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+      if (push && !lockRemote && db) pushCloud(true);
     }
 
     function showMsg(text) {
@@ -306,6 +325,14 @@
       hw.innerHTML = state.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
       hw.value = state.activeWorker || state.workers[0].id;
 
+      $('workersStrip').innerHTML = state.workers.map(w => {
+        const isActive = w.id === state.activeWorker;
+        return `<div class="w-card ${isActive ? 'active' : ''}">
+          <strong>${w.name}</strong>
+          <small class="${w.lastSeen ? 'ok' : ''}">${w.lastSeen ? `Opened at ${w.lastSeen}` : 'Not opened yet'}</small>
+        </div>`;
+      }).join('');
+
       if (!state.customers.some(c => c.id === state.selectedCust)) state.selectedCust = state.customers[0]?.id || 'c1';
       const q = ($('custSearch').value || '').toLowerCase().trim();
       const custs = state.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q));
@@ -324,7 +351,7 @@
       const custEntries = (state.entries || []).filter(e => e.customerId === state.selectedCust && e.type !== 'mill_in');
       $('activeCustTitle').textContent = `${curCust?.name || 'Customer'} — Udhar Baqi: Rs ${getCustomerBalance(state.selectedCust).toLocaleString()}`;
 
-      calcAutoTotal();
+      computeAutoAmount();
 
       $('custHistory').innerHTML = custEntries.slice().reverse().map(e => {
         const wName = state.workers.find(w => w.id === e.workerId)?.name || '';
@@ -355,45 +382,9 @@
       }).join('') || '<div class="muted">Koi mill stock entry nahi.</div>';
 
       $('workerNames').innerHTML = state.workers.map(w =>
-        `<div class="item"><div><strong>${w.name}</strong> ${w.id === state.activeWorker ? '<span class="ok">(Active)</span>' : ''}</div><button class="btn sec sm" type="button" data-rename="${w.id}">Naam Badlein</button></div>`
+        `<div class="item">
+          <div><strong>${w.name}</strong> <span class="muted">${w.lastSeen ? `• Online at ${w.lastSeen}` : '• Offline'}</span></div>
+          <button class="btn sec sm" type="button" data-rename="${w.id}">Naam Badlein</button>
+        </div>`
       ).join('');
-    }
-
-    $('tabBtnCust').addEventListener('click', () => switchTab('cust'));
-    $('tabBtnStock').addEventListener('click', () => switchTab('stock'));
-    $('headerWorker').addEventListener('change', (e) => { state.activeWorker = e.target.value; save(true); });
-    $('custSearch').addEventListener('input', render);
-
-    $('custCards').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-cid]');
-      if (!btn) return;
-      state.selectedCust = btn.dataset.cid;
-      $('saveMsg').classList.add('hidden');
-      save(false);
-    });
-
-    $('workerNames').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-rename]');
-      if (!btn) return;
-      const w = state.workers.find(x => x.id === btn.dataset.rename);
-      if (!w) return;
-      const n = prompt('Worker ka naya naam:', w.name);
-      if (!n || !n.trim()) return;
-      w.name = n.trim();
-      save(true);
-    });
-
-    document.addEventListener('click', (e) => {
-      const delBtn = e.target.closest('[data-del]');
-      if (delBtn) {
-        if (!confirm('Entry delete karein?')) return;
-        state.entries = state.entries.filter(x => x.id !== delBtn.dataset.del);
-        save(true);
-        return;
-      }
-      const edBtn = e.target.closest('[data-edit]');
-      if (edBtn) {
-        const item = state.entries.find(x => x.id === edBtn.dataset.edit);
-        if (!item) return;
-        const p = prompt('Product:', item.product); if (p === null) return;
-        const t = prompt('Type (credit / cash /
+    
