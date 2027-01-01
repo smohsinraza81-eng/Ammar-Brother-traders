@@ -34,6 +34,8 @@
     input,select,textarea{width:100%;padding:10px;border:1px solid #c3d2c9;border-radius:9px;font-size:15px;background:#fff}
     .grid2{display:grid;grid-template-columns:1fr;gap:8px}
     @media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+    .grid3{display:grid;grid-template-columns:1fr;gap:8px}
+    @media(min-width:620px){.grid3{grid-template-columns:repeat(3,1fr)}}
     .btn{margin-top:10px;padding:11px 14px;border:0;border-radius:9px;background:#123b32;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
     .btn.sec{background:#e6efea;color:#123b32}
     .btn.red{background:#b42318;color:#fff}
@@ -99,10 +101,10 @@
 
       <div class="card" style="margin-top:12px;background:#f8fbf9">
         <h2 id="activeCustTitle">Customer Entry</h2>
-        <form id="entryForm" class="grid2">
+        <form id="entryForm" class="grid3">
           <div>
             <label>Product (List ya Khud Likhein)</label>
-            <input id="entryProd" list="prodSuggestions" placeholder="22 Number, 18 Number, Meat, Khal, Chokar..." required>
+            <input id="entryProd" list="prodSuggestions" value="22 Number" placeholder="22 Number, 18 Number, Meat, Khal, Chokar..." required>
             <datalist id="prodSuggestions">
               <option value="22 Number">
               <option value="18 Number">
@@ -120,7 +122,9 @@
             </select>
           </div>
           <div><label>Bori (Bags)</label><input id="entryBags" type="number" step="0.5" min="0" value="1" required></div>
-          <div><label>Raqam (Rs)</label><input id="entryAmt" type="number" step="1" min="0" required></div>
+          <div><label>Rate / Bori (Rs — Aj Ka Rate)</label><input id="entryRate" type="number" step="1" min="0" value="4700"></div>
+          <div><label>Total Raqam (Rs — Auto)</label><input id="entryAmt" type="number" step="1" min="0" required></div>
+          <div><label>Note (Optional)</label><input id="entryNote" placeholder="Slip / Truck"></div>
           <div style="grid-column:1/-1" class="acts">
             <button class="btn" type="submit">Save Entry</button>
             <button class="btn sec" type="button" onclick="pushCloud(false)">Sync Cloud</button>
@@ -145,12 +149,12 @@
           <input id="stockProd" list="prodSuggestions" placeholder="22 Number, 18 Number, Meat..." required>
         </div>
         <div><label>Bori Aayi</label><input id="stockBags" type="number" step="0.5" min="0.5" required></div>
-        <div><label>Sale Rate / Bori (Optional)</label><input id="stockRate" type="number" min="0" placeholder="Auto rate"></div>
+        <div><label>Default Rate / Bori (Optional)</label><input id="stockRate" type="number" min="0" placeholder="e.g. 4700"></div>
         <div><label>Note</label><input id="stockNote" placeholder="Company / Gate pass"></div>
         <div style="grid-column:1/-1"><button class="btn" type="submit">+ Stock Jama Karein</button></div>
       </form>
 
-      <h2 style="margin-top:16px">Product Wise Remaining Stock</h2>
+      <h2 style="margin-top:16px">Baqi Stock List</h2>
       <div id="stockList"></div>
 
       <h2 style="margin-top:16px">Mill Stock History (Ghalat Entry Delete Karein)</h2>
@@ -169,7 +173,7 @@
   </div>
 
   <script type="module">
-    const KEY = 'ammar_short_v6', FB_KEY = 'ammar_short_fb_v6';
+    const KEY = 'ammar_short_v8', FB_KEY = 'ammar_short_fb_v8';
     const COL_KHATA = 'ammar_shop_khata', COL_PRESENCE = 'shop_worker_presence';
     const DEFAULT_WORKERS = [
       { id: 'w1', name: 'Worker 1' },
@@ -179,7 +183,7 @@
       { id: 'w5', name: 'Worker 5' }
     ];
     const DEFAULT_STOCK = {
-      '22 Number': { baseBags: 0, bags: 0, rate: 4450 },
+      '22 Number': { baseBags: 0, bags: 0, rate: 4700 },
       '18 Number': { baseBags: 0, bags: 0, rate: 4150 },
       'Meat': { baseBags: 0, bags: 0, rate: 4800 },
       'Khal': { baseBags: 0, bags: 0, rate: 3850 },
@@ -201,7 +205,7 @@
       if (!state.workers.some(w => w.id === state.activeWorker)) state.activeWorker = 'w1';
     }
 
-    let db = null, fs = null, unsub = null, lockRemote = false;
+    let db = null, fs = null, unsub = null, lockRemote = false, manualAmt = false;
 
     window.switchTab = (t) => {
       const isCust = t === 'cust';
@@ -210,17 +214,8 @@
       document.getElementById('tabBtnCust').classList.toggle('active', isCust);
       document.getElementById('tabBtnStock').classList.toggle('active', !isCust);
     };
-
-    window.selectCustomer = (id) => {
-      state.selectedCust = id;
-      save(false);
-    };
-
-    window.changeWorker = (id) => {
-      state.activeWorker = id;
-      save(true);
-    };
-
+    window.selectCustomer = (id) => { state.selectedCust = id; save(false); };
+    window.changeWorker = (id) => { state.activeWorker = id; save(true); };
     window.renameWorker = (id) => {
       const w = state.workers.find(x => x.id === id);
       if (!w) return;
@@ -256,6 +251,16 @@
       localStorage.setItem(KEY, JSON.stringify(state));
       render();
       if (push && !lockRemote && db) pushCloud(true);
+    }
+
+    function calcTotalFromRate() {
+      const eType = document.getElementById('entryType').value;
+      if (eType === 'payment') return;
+      const bags = Number(document.getElementById('entryBags').value || 0);
+      const rate = Number(document.getElementById('entryRate').value || 0);
+      if (!manualAmt && bags > 0 && rate > 0) {
+        document.getElementById('entryAmt').value = Math.round(bags * rate);
+      }
     }
 
     function render() {
@@ -303,12 +308,7 @@
       const custBal = getCustomerBalance(state.selectedCust);
       document.getElementById('activeCustTitle').textContent = `${curCust?.name || 'Customer'} — Udhar Baqi: Rs ${custBal.toLocaleString()}`;
 
-      const pName = document.getElementById('entryProd').value.trim();
-      const bVal = Number(document.getElementById('entryBags').value || 0);
-      const eType = document.getElementById('entryType').value;
-      if (pName && state.stock[pName]?.rate && (eType === 'cash' || eType === 'credit')) {
-        document.getElementById('entryAmt').value = Math.round(state.stock[pName].rate * bVal);
-      }
+      calcTotalFromRate();
 
       document.getElementById('custHistory').innerHTML = custEntries.slice().reverse().map(e => {
         const wName = state.workers.find(w => w.id === e.workerId)?.name || '';
@@ -318,7 +318,7 @@
             <div>
               <strong>${e.product || '-'}</strong>
               <span class="${e.type === 'payment' ? 'ok' : e.type === 'credit' ? 'bad' : ''}">[${tag}]</span>
-              <div class="muted">${e.date} • ${wName} • ${e.bags} bori • Rs ${Number(e.amount || 0).toLocaleString()}</div>
+              <div class="muted">${e.date} • ${wName} • ${e.bags} bori${e.rate ? ` @ ${e.rate}` : ''} • Rs ${Number(e.amount || 0).toLocaleString()}</div>
             </div>
             <div class="acts">
               <button class="btn sec sm" type="button" onclick="window.__editE('${e.id}')">Edit</button>
@@ -330,7 +330,7 @@
 
       document.getElementById('stockList').innerHTML = Object.entries(state.stock).map(([name, info]) => `
         <div class="item">
-          <div><strong>${name}</strong> <span class="muted">Rate: Rs ${info.rate || 0}</span></div>
+          <div><strong>${name}</strong> <span class="muted">Last Rate: Rs ${info.rate || 0}</span></div>
           <div class="${Number(info.bags) <= 5 ? 'bad' : 'ok'}">${info.bags} bori baqi</div>
         </div>
       `).join('');
@@ -369,31 +369,24 @@
       save();
     };
 
+    document.getElementById('entryProd').addEventListener('change', (e) => {
+      const pName = e.target.value.trim();
+      if (state.stock[pName]?.rate) {
+        document.getElementById('entryRate').value = state.stock[pName].rate;
+        manualAmt = false;
+        calcTotalFromRate();
+      }
+    });
+    ['entryBags', 'entryRate', 'entryType'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        manualAmt = false;
+        calcTotalFromRate();
+      });
+    });
+    document.getElementById('entryAmt').addEventListener('input', () => { manualAmt = true; });
+
     document.getElementById('entryForm').onsubmit = (e) => {
       e.preventDefault();
       const prod = document.getElementById('entryProd').value.trim();
       const bags = Number(document.getElementById('entryBags').value || 0);
-      const amt = Number(document.getElementById('entryAmt').value || 0);
-      if (!state.stock[prod]) state.stock[prod] = { baseBags: 0, bags: 0, rate: amt / Math.max(1, bags || 1) };
-      state.entries.push({
-        id: 'e_' + Date.now(),
-        date: new Date().toISOString().slice(0, 16).replace('T', ' '),
-        customerId: state.selectedCust,
-        workerId: state.activeWorker,
-        product: prod,
-        type: document.getElementById('entryType').value,
-        bags,
-        amount: amt
-      });
-      document.getElementById('entryAmt').value = '';
-      save();
-    };
-    ['entryProd', 'entryType', 'entryBags'].forEach(id => document.getElementById(id).oninput = render);
-
-    document.getElementById('stockForm').onsubmit = (e) => {
-      e.preventDefault();
-      const prod = document.getElementById('stockProd').value.trim();
-      const addB = Number(document.getElementById('stockBags').value || 0);
-      const rate = Number(document.getElementById('stockRate').value || 0);
-      const note = document.getElementById('stockNote').value.trim();
-  
+      const rate
