@@ -39,10 +39,9 @@ jobs:
             echo "Using icon from: $ICON_SRC"
             for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
               DIR="app/src/main/res/mipmap-$density"
-              if [ -d "$DIR" ]; then
-                cp -f "$ICON_SRC" "$DIR/ic_launcher.png"
-                cp -f "$ICON_SRC" "$DIR/ic_launcher_round.png"
-              fi
+              mkdir -p "$DIR"
+              cp -f "$ICON_SRC" "$DIR/ic_launcher.png"
+              cp -f "$ICON_SRC" "$DIR/ic_launcher_round.png"
             done
           else
             echo "No ic_launcher.png found, skipping icon copy"
