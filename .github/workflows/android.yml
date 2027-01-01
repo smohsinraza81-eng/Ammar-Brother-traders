@@ -25,6 +25,19 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Apply app icon
+        run: |
+          rm -rf app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/res/mipmap-mdpi \
+                   app/src/main/res/mipmap-hdpi \
+                   app/src/main/res/mipmap-xhdpi \
+                   app/src/main/res/mipmap-xxhdpi \
+                   app/src/main/res/mipmap-xxxhdpi
+          for dir in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp icon.png "app/src/main/res/mipmap-${dir}/ic_launcher.png"
+            cp icon.png "app/src/main/res/mipmap-${dir}/ic_launcher_round.png"
+          done
+
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
