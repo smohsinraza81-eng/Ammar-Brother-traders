@@ -40,10 +40,8 @@
     input,select,textarea{width:100%;padding:10px;border:1px solid #c3d2c9;border-radius:9px;font-size:15px;background:#fff}
     .grid2{display:grid;grid-template-columns:1fr;gap:8px}
     @media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
-    .grid3{display:grid;grid-template-columns:1fr;gap:8px}
-    @media(min-width:620px){.grid3{grid-template-columns:repeat(3,1fr)}}
-    .calc-box{background:#eaf4ee;border:1.5px solid #123b32;border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
-    .calc-box strong{font-size:20px;color:#067647}
+    .calc-box{background:#eaf4ee;border:1.5px solid #123b32;border-radius:10px;padding:12px 14px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+    .calc-box strong{font-size:22px;color:#067647}
     .msg-ok{background:#e7f7ef;border:1px solid #8ad4b0;color:#067647;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;margin-top:8px}
     .btn{margin-top:10px;padding:11px 14px;border:0;border-radius:9px;background:#123b32;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
     .btn.sec{background:#e6efea;color:#123b32}
@@ -79,10 +77,8 @@
   </header>
 
   <div class="wrap">
-    <!-- 5 WORKERS LIVE PRESENCE STRIP -->
     <div class="workers-strip" id="workersStrip"></div>
 
-    <!-- TOP BIG AMOUNTS -->
     <div class="top-cards">
       <div class="kpi"><small>Kul Udhar (Credit)</small><strong id="bigCredit" class="bad">Rs 0</strong></div>
       <div class="kpi"><small>Kul Naqad (Cash)</small><strong id="bigCash" class="ok">Rs 0</strong></div>
@@ -111,9 +107,9 @@
 
       <div class="card" style="margin-top:12px;background:#f8fbf9">
         <h2 id="activeCustTitle">Customer Entry</h2>
-        <form id="entryForm" class="grid3">
+        <form id="entryForm" class="grid2">
           <div>
-            <label>Product</label>
+            <label>Product (22 Number, 18 Number, Meat, Khal, Chokar ya koi bhi)</label>
             <input id="entryProd" list="prodSuggestions" value="22 Number" required>
             <datalist id="prodSuggestions">
               <option value="22 Number">
@@ -131,10 +127,18 @@
               <option value="payment">Wasooli (Khata se khud minus)</option>
             </select>
           </div>
-          <div><label>Bori (1, 10, 15, 50)</label><input id="entryBags" type="number" step="0.5" min="0" value="1" required></div>
-          <div><label>1 Bori Ki Raqam (Rate)</label><input id="entryRate" type="number" step="1" min="0" value="4700" required></div>
-          <div><label>Total Raqam (Auto)</label><input id="entryAmt" type="number" step="1" min="0" value="4700" required></div>
-          <div><label>Note (Optional)</label><input id="entryNote" placeholder="Slip / Truck"></div>
+
+          <div id="saleInputs" class="grid2" style="grid-column:1/-1">
+            <div><label>Bori (Quantity)</label><input id="entryBags" type="number" step="0.5" min="0" value="1" required></div>
+            <div><label>1 Bori Ki Raqam (Rate)</label><input id="entryRate" type="number" step="1" min="0" value="4700" required></div>
+          </div>
+
+          <div id="paymentInput" class="hidden" style="grid-column:1/-1">
+            <label>Wasooli Raqam (Rs)</label>
+            <input id="paymentAmt" type="number" step="1" min="0" value="0">
+          </div>
+
+          <div style="grid-column:1/-1"><label>Note (Optional)</label><input id="entryNote" placeholder="Slip / Truck"></div>
 
           <div class="calc-box" style="grid-column:1/-1">
             <span id="calcFormula" class="muted">1 bori × Rs 4,700 =</span>
@@ -186,7 +190,7 @@
   </div>
 
   <script type="module">
-    const KEY = 'ammar_short_v11', FB_KEY = 'ammar_short_fb_v11';
+    const KEY = 'ammar_short_v12', FB_KEY = 'ammar_short_fb_v12';
     const COL_KHATA = 'ammar_shop_khata', COL_PRESENCE = 'shop_worker_presence';
     const DEFAULT_WORKERS = [
       { id: 'w1', name: 'Worker 1', lastSeen: '' },
@@ -207,7 +211,7 @@
     const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     function loadSavedState() {
-      const keys = [KEY, 'ammar_short_v10', 'ammar_short_v9', 'ammar_short_v8', 'ammar_short_v7', 'ammar_short_v6', 'ammar_short_v5'];
+      const keys = [KEY, 'ammar_short_v11', 'ammar_short_v10', 'ammar_short_v9', 'ammar_short_v8', 'ammar_short_v7', 'ammar_short_v6', 'ammar_short_v5'];
       for (const k of keys) {
         try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch {}
       }
@@ -271,21 +275,29 @@
         .reduce((s, e) => s + (e.type === 'credit' ? Number(e.amount || 0) : e.type === 'payment' ? -Number(e.amount || 0) : 0), 0);
     }
 
-    function computeAutoAmount() {
+    function getCalculatedAmount() {
       const eType = $('entryType').value;
-      const bags = Number($('entryBags').value || 0);
-      const rate = Number($('entryRate').value || 0);
       if (eType === 'payment') {
-        const amt = Number($('entryAmt').value || 0);
-        $('calcFormula').textContent = 'Wasooli (apni marzi ki raqam):';
+        const amt = Number($('paymentAmt').value || 0);
+        $('calcFormula').textContent = 'Wasooli Raqam:';
         $('calcTotal').textContent = 'Rs ' + amt.toLocaleString();
         return amt;
       }
+      const bags = Number($('entryBags').value || 0);
+      const rate = Number($('entryRate').value || 0);
       const total = Math.round(bags * rate);
-      $('entryAmt').value = String(total);
       $('calcFormula').textContent = `${bags} bori × Rs ${rate.toLocaleString()} =`;
       $('calcTotal').textContent = 'Rs ' + total.toLocaleString();
       return total;
+    }
+
+    function syncEntryFields() {
+      const isPay = $('entryType').value === 'payment';
+      $('saleInputs').classList.toggle('hidden', isPay);
+      $('paymentInput').classList.toggle('hidden', !isPay);
+      $('entryBags').required = !isPay;
+      $('entryRate').required = !isPay;
+      getCalculatedAmount();
     }
 
     function save(push = true) {
@@ -351,7 +363,7 @@
       const custEntries = (state.entries || []).filter(e => e.customerId === state.selectedCust && e.type !== 'mill_in');
       $('activeCustTitle').textContent = `${curCust?.name || 'Customer'} — Udhar Baqi: Rs ${getCustomerBalance(state.selectedCust).toLocaleString()}`;
 
-      computeAutoAmount();
+      syncEntryFields();
 
       $('custHistory').innerHTML = custEntries.slice().reverse().map(e => {
         const wName = state.workers.find(w => w.id === e.workerId)?.name || '';
@@ -381,10 +393,4 @@
         </div>`;
       }).join('') || '<div class="muted">Koi mill stock entry nahi.</div>';
 
-      $('workerNames').innerHTML = state.workers.map(w =>
-        `<div class="item">
-          <div><strong>${w.name}</strong> <span class="muted">${w.lastSeen ? `• Online at ${w.lastSeen}` : '• Offline'}</span></div>
-          <button class="btn sec sm" type="button" data-rename="${w.id}">Naam Badlein</button>
-        </div>`
-      ).join('');
-    
+      $('workerNam
