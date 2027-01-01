@@ -2,6 +2,8 @@ package com.ammarbrother.trader
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.provider.Settings
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -12,6 +14,13 @@ import com.google.firebase.FirebaseApp
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+
+    inner class DeviceBridge {
+        @JavascriptInterface
+        fun getDeviceId(): String {
+            return Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown-device"
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,6 +35,8 @@ class MainActivity : AppCompatActivity() {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             settings.allowFileAccess = true
             settings.mediaPlaybackRequiresUserGesture = false
+
+            addJavascriptInterface(DeviceBridge(), "AndroidBridge")
 
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
