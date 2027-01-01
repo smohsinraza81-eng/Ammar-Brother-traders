@@ -106,10 +106,10 @@
 
       <div class="card" style="margin-top:12px;background:#f8fbf9">
         <h2 id="activeCustTitle">Customer Entry</h2>
-        <form id="entryForm" class="grid2" onsubmit="saveEntry(event)">
+        <div class="grid2">
           <div>
             <label>Product</label>
-            <select id="entryProd" onchange="onProdChange()">
+            <select id="entryProd">
               <option value="22 Number">22 Number</option>
               <option value="18 Number">18 Number</option>
               <option value="Meat">Meat</option>
@@ -140,11 +140,12 @@
           <div style="grid-column:1/-1"><label>Note (Optional)</label><input id="entryNote" placeholder="Slip / Truck"></div>
 
           <div style="grid-column:1/-1" class="acts">
-            <button class="btn" type="submit">Save Entry</button>
+            <button class="btn" type="button" onclick="saveEntry()">Save Entry</button>
             <button class="btn sec" type="button" onclick="pushCloud(false)">Sync Cloud</button>
           </div>
-        </form>
+        </div>
         <div id="saveMsg" class="msg-ok hidden"></div>
+        <div id="debugBar" class="muted" style="margin-top:8px"></div>
         <div id="custHistory" style="margin-top:12px"></div>
       </div>
     </section>
@@ -158,14 +159,16 @@
 
       <h2>Mill / Company Stock In</h2>
       <form id="stockForm" class="grid2" onsubmit="saveMillStock(event)">
-        <div><label>Product</label><input id="stockProd" list="prodList" required></div>
-        <datalist id="prodList">
-          <option value="22 Number">
-          <option value="18 Number">
-          <option value="Meat">
-          <option value="Khal">
-          <option value="Chokar">
-        </datalist>
+        <div>
+          <label>Product</label>
+          <select id="stockProd">
+            <option value="22 Number">22 Number</option>
+            <option value="18 Number">18 Number</option>
+            <option value="Meat">Meat</option>
+            <option value="Khal">Khal</option>
+            <option value="Chokar">Chokar</option>
+          </select>
+        </div>
         <div><label>Bori</label><input id="stockBags" type="number" step="any" min="0" required></div>
         <div><label>Rate / Bori (Optional)</label><input id="stockRate" type="number" step="any" min="0" placeholder="0"></div>
         <div><label>Note</label><input id="stockNote" placeholder="Gate pass"></div>
@@ -191,7 +194,7 @@
   </div>
 
   <script>
-    const KEY = 'ammar_khata_clean_v1', FB_KEY = 'ammar_khata_fb_clean_v1';
+    const KEY = 'ammar_khata_v2', FB_KEY = 'ammar_khata_fb_v2';
     const COL_KHATA = 'ammar_shop_khata', COL_PRESENCE = 'shop_worker_presence';
     const DEFAULT_WORKERS = [
       { id: 'w1', name: 'Worker 1', lastSeen: '', lastSeenAt: 0 },
@@ -213,7 +216,7 @@
     const clone = (o) => JSON.parse(JSON.stringify(o));
 
     function loadState() {
-      const keys = [KEY, 'ammar_khata_online_v1', 'ammar_khata_v1', 'ammar_short_v13'];
+      const keys = [KEY, 'ammar_khata_clean_v1', 'ammar_khata_online_v1', 'ammar_khata_v1'];
       for (const k of keys) {
         try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch (e) {}
       }
@@ -263,8 +266,12 @@
 
     function recalcStock() {
       const base = {};
+      for (const [k, v] of Object.entries(DEFAULT_STOCK)) {
+        base[k] = { baseBags: 0, bags: 0, rate: Number((state.stock && state.stock[k] && state.stock[k].rate) || 0) };
+      }
       for (const [k, v] of Object.entries(state.stock || {})) {
-        base[k] = { baseBags: Number(v.baseBags || 0), bags: Number(v.baseBags || 0), rate: Number(v.rate || 0) };
+        if (!base[k]) base[k] = { baseBags: 0, bags: 0, rate: Number(v.rate || 0) };
+        else base[k].rate = Number(v.rate || base[k].rate || 0);
       }
       for (const e of state.entries || []) {
         if (!e.product) continue;
@@ -296,20 +303,13 @@
       calcAmount();
     }
 
-    function onProdChange() {
-      const p = $('entryProd').value;
-      if (state.stock[p] && Number(state.stock[p].rate) > 0) $('entryRate').value = String(state.stock[p].rate);
-      else $('entryRate').value = '';
-      calcAmount();
-    }
-
     function showMsg(txt) { const el = $('saveMsg'); el.textContent = txt; el.classList.remove('hidden'); }
 
     function save(push) {
       if (push === undefined) push = true;
       state.updatedAt = Date.now();
       recalcStock();
-      localStorage.setItem(KEY, JSON.stringify(state));
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
       render();
       if (push && !lockRemote && db) pushCloud(true);
     }
@@ -332,6 +332,7 @@
       $('stRemain').textContent = totalBags + ' bori';
       $('stIn').textContent = millIn + ' bori';
       $('stOut').textContent = soldOut + ' bori';
+      $('debugBar').textContent = 'Entries: ' + (state.entries || []).length + ' | Mill In: ' + millIn + ' | Sold: ' + soldOut + ' | Baqi: ' + totalBags;
 
       const hw = $('headerWorker');
       hw.innerHTML = state.workers.map(w => '<option value="' + w.id + '">' + w.name + '</option>').join('');
@@ -345,12 +346,6 @@
           '<small class="' + (isOnline ? 'ok' : '') + '">' + (isOnline ? 'ONLINE • ' + (w.lastSeen || '') : (w.lastSeen ? 'Last: ' + w.lastSeen : 'Offline')) + '</small>' +
         '</div>';
       }).join('');
-
-      const prodSel = $('entryProd');
-      const curProd = prodSel.value || '22 Number';
-      const names = Array.from(new Set(Object.keys(DEFAULT_STOCK).concat(Object.keys(state.stock || {}))));
-      prodSel.innerHTML = names.map(n => '<option value="' + n + '">' + n + '</option>').join('');
-      prodSel.value = names.includes(curProd) ? curProd : names[0];
 
       if (!state.customers.some(c => c.id === state.selectedCust)) state.selectedCust = (state.customers[0] && state.customers[0].id) || 'c1';
       const q = ($('custSearch').value || '').toLowerCase().trim();
@@ -370,8 +365,6 @@
       const custEntries = (state.entries || []).filter(e => e.customerId === state.selectedCust && e.type !== 'mill_in');
       $('activeCustTitle').textContent = (curCust ? curCust.name : 'Customer') + ' — Udhar Baqi: Rs ' + getBalance(state.selectedCust).toLocaleString();
 
-      syncEntryFields();
-
       $('custHistory').innerHTML = custEntries.slice().reverse().map(e => {
         const wName = (state.workers.find(w => w.id === e.workerId) || {}).name || '';
         const tag = e.type === 'payment' ? 'Wasooli (-)' : e.type === 'credit' ? 'Udhar (+)' : 'Naqad';
@@ -379,4 +372,4 @@
       }).join('') || '<div class="muted">Is customer ki koi entry nahi.</div>';
 
       $('stockList').innerHTML = Object.entries(state.stock).map(([name, info]) =>
-        '<div class="item"><div><strong>' + name
+        '<div class="item"><div><strong>' + name + '</strong> <span class="muted">Rate: Rs ' + Number(info.rate || 0).toLocaleString() + '</span></div><div class="' + (Number(info.bags) <= 5 ? 'bad' : 'ok') + '">'
