@@ -67,11 +67,11 @@
     <div class="h-row">
       <div>
         <h1>AMMAR &amp; BROTHER TRADERS</h1>
-        <p id="topStatus">Offline Local • Paste Firebase JSON in Stock tab for Live Worker Presence</p>
+        <p id="topStatus">Offline Local • Paste Firebase JSON in Stock tab for Live Sync</p>
       </div>
       <div class="worker-box">
-        <span style="font-size:12px">Active Worker:</span>
-        <select id="headerWorker"></select>
+        <span style="font-size:12px">Worker:</span>
+        <select id="headerWorker" onchange="changeWorker(this.value)"></select>
       </div>
     </div>
   </header>
@@ -87,13 +87,13 @@
     </div>
 
     <div class="nav">
-      <button id="tabBtnCust" type="button" class="active">Customer</button>
-      <button id="tabBtnStock" type="button">Stock &amp; Cloud</button>
+      <button id="tabBtnCust" type="button" class="active" onclick="switchTab('cust')">Customer</button>
+      <button id="tabBtnStock" type="button" onclick="switchTab('stock')">Stock &amp; Cloud</button>
     </div>
 
     <section id="sec-cust" class="card">
       <h2>Customer Khata</h2>
-      <form id="addCustForm" class="grid2">
+      <form id="addCustForm" class="grid2" onsubmit="addCustomer(event)">
         <div><label>Naya Customer Naam</label><input id="newCustName" placeholder="e.g. Haji Ali" required></div>
         <div><label>Phone (Optional)</label><input id="newCustPhone" placeholder="03xx-xxxxxxx"></div>
         <div style="grid-column:1/-1"><button class="btn" type="submit">+ Customer Add</button></div>
@@ -101,16 +101,16 @@
 
       <div style="margin-top:14px">
         <label>Customers List (<span id="custCountText">0</span>/200)</label>
-        <input id="custSearch" placeholder="Naam ya phone se search karein" style="margin-bottom:8px">
+        <input id="custSearch" placeholder="Naam ya phone se search karein" oninput="render()" style="margin-bottom:8px">
         <div id="custCards" class="cust-grid"></div>
       </div>
 
       <div class="card" style="margin-top:12px;background:#f8fbf9">
         <h2 id="activeCustTitle">Customer Entry</h2>
-        <form id="entryForm" class="grid2">
+        <form id="entryForm" class="grid2" onsubmit="saveEntry(event)">
           <div>
             <label>Product</label>
-            <select id="entryProd" required>
+            <select id="entryProd" onchange="onProdChange()">
               <option value="22 Number">22 Number</option>
               <option value="18 Number">18 Number</option>
               <option value="Meat">Meat</option>
@@ -119,8 +119,8 @@
             </select>
           </div>
           <div>
-            <label>Entry Type</label>
-            <select id="entryType">
+            <label>Naqad / Udhar / Wasooli</label>
+            <select id="entryType" onchange="syncEntryFields()">
               <option value="credit">Udhar (Stock kam + Khata +)</option>
               <option value="cash">Naqad (Stock kam + Cash +)</option>
               <option value="payment">Wasooli (Khata se khud minus)</option>
@@ -128,13 +128,13 @@
           </div>
 
           <div id="saleInputs" class="grid2" style="grid-column:1/-1">
-            <div><label>Bori / Quantity</label><input id="entryBags" type="number" step="any" min="0" value="1" required></div>
-            <div><label>1 Bori ka Rate (Rs) — khud likhein</label><input id="entryRate" type="number" step="any" min="0" value="4750" required></div>
+            <div><label>Bori / Quantity</label><input id="entryBags" type="number" step="any" min="0" value="1" oninput="calcAmount()"></div>
+            <div><label>1 Bori ka Rate (Rs)</label><input id="entryRate" type="number" step="any" min="0" value="4750" oninput="calcAmount()"></div>
           </div>
 
           <div id="paymentInput" class="hidden" style="grid-column:1/-1">
             <label>Wasooli Raqam (Rs)</label>
-            <input id="paymentAmt" type="number" step="any" min="0" value="0">
+            <input id="paymentAmt" type="number" step="any" min="0" value="0" oninput="calcAmount()">
           </div>
 
           <div style="grid-column:1/-1"><label>Note (Optional)</label><input id="entryNote" placeholder="Slip / Truck"></div>
@@ -146,7 +146,7 @@
 
           <div style="grid-column:1/-1" class="acts">
             <button class="btn" type="submit">Save Entry</button>
-            <button class="btn sec" type="button" id="syncBtn">Sync Cloud</button>
+            <button class="btn sec" type="button" onclick="pushCloud(false)">Sync Cloud</button>
           </div>
         </form>
         <div id="saveMsg" class="msg-ok hidden"></div>
@@ -162,7 +162,7 @@
       </div>
 
       <h2>Company / Mill Se Stock Add Karein</h2>
-      <form id="stockForm" class="grid2">
+      <form id="stockForm" class="grid2" onsubmit="saveMillStock(event)">
         <div><label>Product</label><input id="stockProd" list="prodList" required></div>
         <datalist id="prodList">
           <option value="22 Number">
@@ -189,14 +189,14 @@
       <h2 style="margin-top:16px">Online Sync (Firebase JSON)</h2>
       <textarea id="fbCfg" rows="2" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
       <div class="acts">
-        <button class="btn sec" type="button" id="saveFbBtn">Save &amp; Live Sync</button>
-        <button class="btn sec" type="button" id="csvBtn">CSV</button>
+        <button class="btn sec" type="button" onclick="saveFb()">Save &amp; Live Sync</button>
+        <button class="btn sec" type="button" onclick="exportCsv()">CSV</button>
       </div>
     </section>
   </div>
 
-  <script type="module">
-    const KEY = 'ammar_short_v13', FB_KEY = 'ammar_short_fb_v13';
+  <script>
+    const KEY = 'ammar_khata_v1', FB_KEY = 'ammar_khata_fb_v1';
     const COL_KHATA = 'ammar_shop_khata', COL_PRESENCE = 'shop_worker_presence';
     const DEFAULT_WORKERS = [
       { id: 'w1', name: 'Worker 1', lastSeen: '' },
@@ -216,39 +216,38 @@
     const $ = (id) => document.getElementById(id);
     const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    function loadSavedState() {
-      const keys = [KEY, 'ammar_short_v12', 'ammar_short_v11', 'ammar_short_v10', 'ammar_short_v9', 'ammar_short_v8'];
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function loadState() {
+      const keys = [KEY, 'ammar_short_v13', 'ammar_short_v12', 'ammar_short_v11', 'ammar_short_v10', 'ammar_short_v9'];
       for (const k of keys) {
-        try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch {}
+        try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch (e) {}
       }
-      return null;
+      return {
+        customers: [{ id: 'c1', name: 'Walk-in Customer', phone: '' }],
+        selectedCust: 'c1',
+        workers: clone(DEFAULT_WORKERS),
+        activeWorker: 'w1',
+        stock: clone(DEFAULT_STOCK),
+        entries: [],
+        updatedAt: Date.now()
+      };
     }
 
-    let state = loadSavedState() || {
-      customers: [{ id: 'c1', name: 'Walk-in Customer', phone: '' }],
-      selectedCust: 'c1',
-      workers: structuredClone(DEFAULT_WORKERS),
-      activeWorker: 'w1',
-      stock: structuredClone(DEFAULT_STOCK),
-      entries: [],
-      updatedAt: Date.now()
-    };
-
+    let state = loadState();
     if (!Array.isArray(state.workers) || state.workers.length !== 5) {
       const old = Array.isArray(state.workers) ? state.workers : [];
       state.workers = DEFAULT_WORKERS.map((dw, i) => ({
-        id: dw.id, name: old[i]?.name || dw.name, lastSeen: old[i]?.lastSeen || ''
+        id: dw.id, name: (old[i] && old[i].name) || dw.name, lastSeen: (old[i] && old[i].lastSeen) || ''
       }));
-      if (!state.workers.some(w => w.id === state.activeWorker)) state.activeWorker = 'w1';
     }
+    if (!state.workers.some(w => w.id === state.activeWorker)) state.activeWorker = 'w1';
 
     let db = null, fs = null, unsubState = null, unsubWorkers = [], lockRemote = false;
 
-    function markActiveWorkerOpened() {
+    function markWorker() {
       const w = state.workers.find(x => x.id === state.activeWorker) || state.workers[0];
-      if (!w) return;
-      w.lastSeen = nowTime();
-      w.lastSeenAt = Date.now();
+      if (w) w.lastSeen = nowTime();
     }
 
     function switchTab(t) {
@@ -259,10 +258,31 @@
       $('tabBtnStock').classList.toggle('active', !isCust);
     }
 
+    function selectCustomer(id) {
+      state.selectedCust = id;
+      $('saveMsg').classList.add('hidden');
+      save(false);
+    }
+
+    function changeWorker(id) {
+      state.activeWorker = id;
+      markWorker();
+      save(true);
+    }
+
+    function renameWorker(id) {
+      const w = state.workers.find(x => x.id === id);
+      if (!w) return;
+      const n = prompt('Worker ka naya naam:', w.name);
+      if (!n || !n.trim()) return;
+      w.name = n.trim();
+      save(true);
+    }
+
     function recalcStock() {
       const base = {};
       for (const [k, v] of Object.entries(state.stock || {})) {
-        base[k] = { baseBags: Number(v.baseBags ?? 0), bags: Number(v.baseBags ?? 0), rate: Number(v.rate ?? 0) };
+        base[k] = { baseBags: Number(v.baseBags || 0), bags: Number(v.baseBags || 0), rate: Number(v.rate || 0) };
       }
       for (const e of state.entries || []) {
         if (!e.product) continue;
@@ -273,15 +293,15 @@
       state.stock = base;
     }
 
-    function getCustomerBalance(custId) {
+    function getBalance(custId) {
       return (state.entries || [])
         .filter(e => e.customerId === custId && e.type !== 'mill_in')
         .reduce((s, e) => s + (e.type === 'credit' ? Number(e.amount || 0) : e.type === 'payment' ? -Number(e.amount || 0) : 0), 0);
     }
 
-    function getCalculatedAmount() {
-      const eType = $('entryType').value;
-      if (eType === 'payment') {
+    function calcAmount() {
+      const type = $('entryType').value;
+      if (type === 'payment') {
         const amt = Number($('paymentAmt').value || 0);
         $('calcFormula').textContent = 'Wasooli Raqam:';
         $('calcTotal').textContent = 'Rs ' + amt.toLocaleString();
@@ -290,7 +310,7 @@
       const bags = Number($('entryBags').value || 0);
       const rate = Number($('entryRate').value || 0);
       const total = Math.round(bags * rate);
-      $('calcFormula').textContent = `${bags} bori × Rs ${rate.toLocaleString()} =`;
+      $('calcFormula').textContent = bags + ' bori × Rs ' + rate.toLocaleString() + ' =';
       $('calcTotal').textContent = 'Rs ' + total.toLocaleString();
       return total;
     }
@@ -299,23 +319,28 @@
       const isPay = $('entryType').value === 'payment';
       $('saleInputs').classList.toggle('hidden', isPay);
       $('paymentInput').classList.toggle('hidden', !isPay);
-      $('entryBags').required = !isPay;
-      $('entryRate').required = !isPay;
-      getCalculatedAmount();
+      calcAmount();
     }
 
-    function save(push = true) {
+    function onProdChange() {
+      const p = $('entryProd').value;
+      if (state.stock[p] && state.stock[p].rate) $('entryRate').value = String(state.stock[p].rate);
+      calcAmount();
+    }
+
+    function showMsg(txt) {
+      const el = $('saveMsg');
+      el.textContent = txt;
+      el.classList.remove('hidden');
+    }
+
+    function save(push) {
+      if (push === undefined) push = true;
       state.updatedAt = Date.now();
       recalcStock();
       localStorage.setItem(KEY, JSON.stringify(state));
       render();
       if (push && !lockRemote && db) pushCloud(true);
-    }
-
-    function showMsg(text) {
-      const el = $('saveMsg');
-      el.textContent = text;
-      el.classList.remove('hidden');
     }
 
     function render() {
@@ -338,61 +363,45 @@
       $('stOut').textContent = soldOut + ' bori';
 
       const hw = $('headerWorker');
-      hw.innerHTML = state.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
-      hw.value = state.activeWorker || state.workers[0].id;
+      hw.innerHTML = state.workers.map(w => '<option value="' + w.id + '">' + w.name + '</option>').join('');
+      hw.value = state.activeWorker;
 
-      $('workersStrip').innerHTML = state.workers.map(w => {
-        const isActive = w.id === state.activeWorker;
-        return `<div class="w-card ${isActive ? 'active' : ''}">
-          <strong>${w.name}</strong>
-          <small class="${w.lastSeen ? 'ok' : ''}">${w.lastSeen ? `Opened at ${w.lastSeen}` : 'Not opened yet'}</small>
-        </div>`;
-      }).join('');
+      $('workersStrip').innerHTML = state.workers.map(w =>
+        '<div class="w-card ' + (w.id === state.activeWorker ? 'active' : '') + '">' +
+          '<strong>' + w.name + '</strong>' +
+          '<small class="' + (w.lastSeen ? 'ok' : '') + '">' + (w.lastSeen ? 'Opened at ' + w.lastSeen : 'Not opened yet') + '</small>' +
+        '</div>'
+      ).join('');
 
       const prodSel = $('entryProd');
       const curProd = prodSel.value || '22 Number';
-      const names = Array.from(new Set([...Object.keys(DEFAULT_STOCK), ...Object.keys(state.stock || {})]));
-      prodSel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+      const names = Array.from(new Set(Object.keys(DEFAULT_STOCK).concat(Object.keys(state.stock || {}))));
+      prodSel.innerHTML = names.map(n => '<option value="' + n + '">' + n + '</option>').join('');
       prodSel.value = names.includes(curProd) ? curProd : names[0];
 
-      if (!state.customers.some(c => c.id === state.selectedCust)) state.selectedCust = state.customers[0]?.id || 'c1';
+      if (!state.customers.some(c => c.id === state.selectedCust)) state.selectedCust = (state.customers[0] && state.customers[0].id) || 'c1';
       const q = ($('custSearch').value || '').toLowerCase().trim();
       const custs = state.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q));
       $('custCountText').textContent = String(state.customers.length);
 
       $('custCards').innerHTML = custs.map(c => {
-        const bal = getCustomerBalance(c.id);
-        return `<button type="button" class="cust-card ${c.id === state.selectedCust ? 'active' : ''}" data-cid="${c.id}">
-          <strong>${c.name}</strong>
-          <small class="${bal > 0 ? 'bad' : 'ok'}">Udhar: Rs ${bal.toLocaleString()}</small>
-          <small>${c.phone || 'No phone'}</small>
-        </button>`;
+        const bal = getBalance(c.id);
+        return '<button type="button" class="cust-card ' + (c.id === state.selectedCust ? 'active' : '') + '" onclick="selectCustomer(\'' + c.id + '\')">' +
+          '<strong>' + c.name + '</strong>' +
+          '<small class="' + (bal > 0 ? 'bad' : 'ok') + '">Udhar: Rs ' + bal.toLocaleString() + '</small>' +
+          '<small>' + (c.phone || 'No phone') + '</small>' +
+        '</button>';
       }).join('') || '<div class="muted">Koi customer nahi mila.</div>';
 
       const curCust = state.customers.find(c => c.id === state.selectedCust);
       const custEntries = (state.entries || []).filter(e => e.customerId === state.selectedCust && e.type !== 'mill_in');
-      $('activeCustTitle').textContent = `${curCust?.name || 'Customer'} — Udhar Baqi: Rs ${getCustomerBalance(state.selectedCust).toLocaleString()}`;
+      $('activeCustTitle').textContent = (curCust ? curCust.name : 'Customer') + ' — Udhar Baqi: Rs ' + getBalance(state.selectedCust).toLocaleString();
 
       syncEntryFields();
 
       $('custHistory').innerHTML = custEntries.slice().reverse().map(e => {
-        const wName = state.workers.find(w => w.id === e.workerId)?.name || '';
+        const wName = (state.workers.find(w => w.id === e.workerId) || {}).name || '';
         const tag = e.type === 'payment' ? 'Wasooli (-)' : e.type === 'credit' ? 'Udhar (+)' : 'Naqad';
-        return `<div class="item">
-          <div>
-            <strong>${e.product || '-'}</strong> <span class="${e.type === 'payment' ? 'ok' : e.type === 'credit' ? 'bad' : ''}">[${tag}]</span>
-            <div class="muted">${e.date} • ${wName} • ${e.bags} bori${e.rate ? ` × ${Number(e.rate).toLocaleString()}` : ''} • Rs ${Number(e.amount || 0).toLocaleString()}</div>
-          </div>
-          <div class="acts">
-            <button class="btn sec sm" type="button" data-edit="${e.id}">Edit</button>
-            <button class="btn red sm" type="button" data-del="${e.id}">Del</button>
-          </div>
-        </div>`;
-      }).join('') || '<div class="muted">Is customer ki koi entry nahi.</div>';
-
-      $('stockList').innerHTML = Object.entries(state.stock).map(([name, info]) =>
-        `<div class="item"><div><strong>${name}</strong> <span class="muted">Rate: Rs ${Number(info.rate || 0).toLocaleString()}</span></div><div class="${Number(info.bags) <= 5 ? 'bad' : 'ok'}">${info.bags} bori baqi</div></div>`
-      ).join('');
-
-      const millEntries = (state.entries || []).filter(e => e.type === 'mill_in').slice().reverse();
-      $('millHistory').innerHTML = millEntries.map(e => {
+        return '<div class="item">' +
+          '<div>' +
+            '<strong>' + (e.product || '-') + '</strong> <span class="' + (e.type === 'payment' ? 'ok' : e.type === 'credit' ? 'bad' : '
