@@ -1,130 +1,398 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b32"><title>Ammar & Brother Traders</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:#17221d;font-family:Arial,sans-serif}header{background:#123b32;color:#fff;padding:14px 16px}.head{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:19px;margin:0}header p{font-size:12px;color:#d6ebe2;margin:4px 0 0}.wrap{max-width:980px;margin:auto;padding:12px}.card{background:#fff;border:1px solid #d5e2da;border-radius:12px;padding:14px;margin-bottom:12px}h2{font-size:17px;margin:0 0 10px}label{display:block;font-size:12px;font-weight:bold;margin:9px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #c3d2c9;border-radius:9px;font-size:15px;background:white}.grid{display:grid;grid-template-columns:1fr;gap:9px}@media(min-width:650px){.grid.two{grid-template-columns:1fr 1fr}.grid.four{grid-template-columns:repeat(4,1fr)}}.btn{border:0;border-radius:9px;padding:11px 14px;background:#123b32;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin-top:10px}.btn.sec{background:#e6efea;color:#123b32}.btn.red{background:#b42318}.btn.sm{font-size:12px;padding:6px 9px;margin:0}.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}.nav button{border:0;border-radius:9px;padding:12px 5px;background:#dce7e1;color:#123b32;font-weight:bold}.nav button.active{background:#123b32;color:#fff}.kpi{background:#fff;border:1px solid #d5e2da;border-radius:11px;padding:11px}.kpi small{display:block;color:#5e6e66;font-size:11px}.kpi strong{display:block;font-size:18px;margin-top:5px}.calc{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#eaf4ee;border:2px solid #123b32;border-radius:10px;padding:12px;margin-top:10px}.calc strong{font-size:23px;color:#067647}.muted{font-size:12px;color:#5e6e66}.good{color:#067647;font-weight:bold}.bad{color:#b42318;font-weight:bold}.item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e7efe9}.item:last-child{border:0}.customer{width:100%;text-align:left;padding:10px;border:1.5px solid #c9d8cf;border-radius:9px;background:white}.customer.active{background:#eaf3ed;border-color:#123b32}.customer strong,.customer small{display:block}.customer small{font-size:11px;color:#5e6e66;margin-top:3px}.notice{padding:10px;background:#fff6e5;border-radius:8px;color:#754b00;font-size:12px;margin:8px 0}.success{padding:9px;background:#e7f7ef;color:#067647;border-radius:8px;margin-top:8px;font-size:13px}.hidden{display:none!important}.worker{border:1px solid #d5e2da;padding:10px;border-radius:9px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123b32">
+  <title>Ammar &amp; Brother Traders</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f3f6f4;font-family:Arial,sans-serif;color:#17221d}
+    header{background:#123b32;color:#fff;padding:14px 16px}
+    .h-row{max-width:960px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    header h1{margin:0;font-size:19px}
+    header p{margin:3px 0 0;font-size:12px;color:#d6ebe2}
+    .worker-box{display:flex;align-items:center;gap:6px}
+    .worker-box select{padding:7px 10px;border-radius:8px;border:0;font-size:13px;font-weight:700}
+    .wrap{max-width:960px;margin:auto;padding:12px}
+    .top-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+    @media(min-width:680px){.top-cards{grid-template-columns:repeat(4,1fr)}}
+    .kpi{background:#fff;border:1px solid #d5e2da;border-radius:12px;padding:12px}
+    .kpi small{color:#5e6e66;font-size:12px;display:block}
+    .kpi strong{font-size:21px;display:block;margin-top:4px}
+    .workers-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+    @media(min-width:760px){.workers-strip{grid-template-columns:repeat(5,1fr)}}
+    .w-card{background:#fff;border:1.5px solid #d5e2da;border-radius:10px;padding:9px 10px}
+    .w-card.active{border-color:#067647;background:#eef8f2}
+    .w-card strong{display:block;font-size:13px}
+    .w-card small{display:block;font-size:11px;color:#5e6e66;margin-top:2px}
+    .stock-banner{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+    @media(min-width:680px){.stock-banner{grid-template-columns:repeat(3,1fr)}}
+    .stock-kpi{background:#eef6f1;border:2px solid #123b32;border-radius:12px;padding:13px}
+    .stock-kpi small{color:#123b32;font-size:12px;font-weight:700;display:block}
+    .stock-kpi strong{color:#067647;font-size:26px;display:block;margin-top:4px}
+    .nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+    .nav button{padding:12px;border:0;border-radius:10px;background:#dce7e1;color:#123b32;font-weight:700;font-size:15px;cursor:pointer}
+    .nav button.active{background:#123b32;color:#fff}
+    .card{background:#fff;border:1px solid #d5e2da;border-radius:12px;padding:14px;margin-bottom:12px}
+    h2{margin:0 0 10px;font-size:17px}
+    label{display:block;font-size:12px;font-weight:700;margin:8px 0 3px}
+    input,select,textarea{width:100%;padding:10px;border:1px solid #c3d2c9;border-radius:9px;font-size:15px;background:#fff}
+    .grid2{display:grid;grid-template-columns:1fr;gap:8px}
+    @media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+    .calc-box{background:#eaf4ee;border:1.5px solid #123b32;border-radius:10px;padding:12px 14px;margin-top:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+    .calc-box strong{font-size:22px;color:#067647}
+    .msg-ok{background:#e7f7ef;border:1px solid #8ad4b0;color:#067647;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;margin-top:8px}
+    .btn{margin-top:10px;padding:11px 14px;border:0;border-radius:9px;background:#123b32;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+    .btn.sec{background:#e6efea;color:#123b32}
+    .btn.red{background:#b42318;color:#fff}
+    .btn.sm{margin-top:0;padding:6px 9px;font-size:12px}
+    .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .cust-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+    @media(min-width:640px){.cust-grid{grid-template-columns:repeat(3,1fr)}}
+    .cust-card{text-align:left;background:#fff;border:1.5px solid #c9d8cf;border-radius:10px;padding:10px;cursor:pointer;color:#17221d}
+    .cust-card.active{border-color:#123b32;background:#eaf3ed;box-shadow:0 0 0 2px #123b32 inset}
+    .cust-card strong{display:block;font-size:14px}
+    .cust-card small{display:block;color:#5e6e66;font-size:11px;margin-top:2px}
+    .item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid #e7efe9}
+    .item:last-child{border-bottom:0}
+    .ok{color:#067647;font-weight:700}
+    .bad{color:#b42318;font-weight:700}
+    .muted{color:#5e6e66;font-size:12px}
+    .hidden{display:none!important}
+  </style>
 </head>
 <body>
-<header><div class="head"><div><h1>AMMAR &amp; BROTHER TRADERS</h1><p>Dairylac Dealer Khata</p></div><div id="who" class="hidden" style="text-align:right"><b id="whoName"></b><div class="muted" style="color:#d6ebe2" id="whoRole"></div><button class="btn sec sm" id="logout">Logout</button></div></div></header>
-<main class="wrap">
-<section id="loginScreen" class="card">
-<h2>Login</h2>
-<div id="firstSetup" class="hidden">
-<p class="muted">Pehli dafa app khol rahe hain. Apna Admin account banayein.</p>
-<label>Admin Name</label><input id="setupAdminName" value="Ammar And Brother">
-<label>Admin Mobile</label><input id="setupAdminPhone" inputmode="tel" placeholder="03xxxxxxxxx">
-<label>Admin Password</label><input id="setupAdminPass" type="password" placeholder="Password banayein">
-<button class="btn" id="createAdmin">Create Admin Account</button>
-</div>
-<div id="loginForm">
-<label>Mobile Number</label><input id="loginPhone" inputmode="tel" placeholder="Mobile number">
-<label>Password</label><input id="loginPass" type="password" placeholder="Password">
-<button class="btn" id="loginBtn">Login</button>
-</div>
-<div id="loginError" class="bad" style="margin-top:8px"></div>
-<div class="notice">Agar app ko pehli dafa set kar rahe hain to pehle Admin account banayein. Admin baad mein workers ke mobile aur passwords add karega.</div>
-</section>
+  <header>
+    <div class="h-row">
+      <div>
+        <h1>AMMAR &amp; BROTHER TRADERS</h1>
+        <p id="topStatus">Offline Local • Paste Firebase JSON in Stock tab for Live Worker Presence</p>
+      </div>
+      <div class="worker-box">
+        <span style="font-size:12px">Active Worker:</span>
+        <select id="headerWorker"></select>
+      </div>
+    </div>
+  </header>
 
-<div id="app" class="hidden">
-<div class="grid four" style="margin-bottom:10px">
-<div class="kpi"><small>Total Udhar</small><strong id="totalCredit" class="bad">Rs 0</strong></div>
-<div class="kpi"><small>Total Naqad Sales</small><strong id="totalCash" class="good">Rs 0</strong></div>
-<div class="kpi"><small>Total Wasooli</small><strong id="totalPaid">Rs 0</strong></div>
-<div class="kpi"><small>Baqi Stock</small><strong id="totalStock">0 bori</strong></div>
-</div>
-<div class="nav"><button class="active" data-tab="khata">Customer Khata</button><button data-tab="stock">Stock</button><button data-tab="admin">Admin / Workers</button></div>
+  <div class="wrap">
+    <div class="workers-strip" id="workersStrip"></div>
 
-<section id="khata" class="card">
-<h2>Add Customer</h2>
-<form id="addCustomer" class="grid two"><div><label>Customer Name</label><input id="custName" required placeholder="Customer name"></div><div><label>Phone (optional)</label><input id="custPhone" placeholder="03xx-xxxxxxx"></div><div><button class="btn">+ Add Customer</button></div></form>
-<label>Search Customer</label><input id="searchCustomer" placeholder="Search name or phone">
-<div id="customers" class="grid two" style="margin-top:9px"></div>
-<div class="card" style="margin-top:12px;background:#f8fbf9">
-<h2 id="custHeading">Customer Entry</h2>
-<form id="entryForm">
-<div class="grid two"><div><label>Product</label><select id="product"></select></div><div><label>Entry Type</label><select id="entryType"><option value="credit">Udhar / Credit</option><option value="cash">Naqad / Cash Sale</option><option value="payment">Wasooli / Payment Received</option></select></div></div>
-<div id="saleFields" class="grid two"><div><label>Bori / Quantity</label><input id="bags" type="number" min="0.01" step="0.5" value="1"></div><div><label>1 Bori Rate (Rs) — apna rate likhein</label><input id="rate" type="number" min="0" step="1" value="4750"></div></div>
-<div id="paymentFields" class="hidden"><label>Wasooli Amount (Rs)</label><input id="payment" type="number" min="0" step="1" value="0"></div>
-<div class="grid two"><div><label>Date</label><input id="entryDate" type="date" required></div><div><label>Note (optional)</label><input id="note" placeholder="Slip / Truck"></div></div>
-<div class="calc"><span id="calcText" class="muted">1 bori × Rs 4,750 =</span><strong id="calcAmount">Rs 4,750</strong></div>
-<div class="muted" style="margin-top:7px">Entry worker: <b id="entryWorkerName"></b></div>
-<button class="btn" type="submit" id="saveEntry">Save Entry</button> <button class="btn sec" type="button" id="cancelEdit">Cancel Edit</button>
-<div id="savedMsg" class="success hidden"></div>
-</form>
-<h2 style="margin-top:16px">Customer History</h2><div id="history"></div>
-</div>
-</section>
+    <div class="top-cards">
+      <div class="kpi"><small>Kul Udhar (Credit)</small><strong id="bigCredit" class="bad">Rs 0</strong></div>
+      <div class="kpi"><small>Kul Naqad (Cash)</small><strong id="bigCash" class="ok">Rs 0</strong></div>
+      <div class="kpi"><small>Wasooli (Minus)</small><strong id="bigPaid">Rs 0</strong></div>
+      <div class="kpi"><small>Baqi Stock</small><strong id="bigStock">0 bori</strong></div>
+    </div>
 
-<section id="stock" class="card hidden">
-<h2>Mill / Company Stock In</h2>
-<form id="stockForm" class="grid two"><div><label>Product</label><select id="stockProduct"></select></div><div><label>Bori Received</label><input id="stockBags" type="number" min="0.01" step="0.5" required></div><div><label>Date</label><input id="stockDate" type="date" required></div><div><label>Note</label><input id="stockNote"></div><div><button class="btn">Add Stock</button></div></form>
-<h2 style="margin-top:16px">Remaining Stock</h2><div id="stockList"></div><h2 style="margin-top:16px">Stock History</h2><div id="stockHistory"></div>
-</section>
+    <div class="nav">
+      <button id="tabBtnCust" type="button" class="active">Customer</button>
+      <button id="tabBtnStock" type="button">Stock &amp; Cloud</button>
+    </div>
 
-<section id="admin" class="card hidden">
-<div id="adminOnly">
-<h2>Worker Accounts (Maximum 5)</h2>
-<p class="muted">Har worker ka apna mobile aur password banayein. Worker login karte hi uska naam app ke header aur har entry par nazar aayega.</p>
-<form id="workerForm" class="grid two"><div><label>Worker Name</label><input id="workerName" required placeholder="Worker ka naam"></div><div><label>Mobile Number</label><input id="workerPhone" required inputmode="tel" placeholder="03xxxxxxxxx"></div><div><label>Password</label><input id="workerPassword" required type="password" placeholder="Worker password"></div><div><button class="btn">Add Worker</button></div></form>
-<div id="workerList"></div>
-<hr style="border:0;border-top:1px solid #e5ece7;margin:16px 0">
-<h2>Products</h2><form id="productForm" class="grid two"><div><label>New Product Name</label><input id="newProduct" required placeholder="Product name"></div><div><button class="btn">Add Product</button></div></form><div id="productList"></div>
-<h2 style="margin-top:16px">Data Backup</h2><button class="btn sec" id="backup">Download Backup JSON</button><label>Restore Backup JSON</label><input type="file" id="restoreFile" accept=".json,application/json">
-</div>
-<div id="workerInfo" class="notice hidden">Worker account: aap sirf customer entries aur stock record kar sakte hain. Worker accounts aur product list Admin manage karta hai.</div>
-</section>
-</div>
-</main>
-<script>
-const $=id=>document.getElementById(id), DBKEY='abt_app_state_v3';
-const defaults=['Dairylac 22 Number','Dairylac 18 Number','Dairylac Meat','Khal','Chokar'];
-const today=()=>new Date().toISOString().slice(0,10);
-let data=read(), session=null, selected=null, editing=null;
-function fresh(){return {users:[],customers:[{id:'walkin',name:'Walk-in Customer',phone:''}],products:defaults,entries:[],stock:[]}}
-function read(){try{return JSON.parse(localStorage.getItem(DBKEY))||fresh()}catch{return fresh()}}
-function save(){localStorage.setItem(DBKEY,JSON.stringify(data));render()}
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function money(v){return 'Rs '+Number(v||0).toLocaleString('en-PK')}
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function bal(cid){return data.entries.filter(x=>x.customerId===cid).reduce((s,x)=>s+(x.type==='credit'?x.amount:x.type==='payment'?-x.amount:0),0)}
-function stockTotals(){let o={};data.products.forEach(p=>o[p]=0);data.stock.forEach(x=>o[x.product]=(o[x.product]||0)+Number(x.bags));data.entries.forEach(x=>{if(x.type!=='payment')o[x.product]=(o[x.product]||0)-Number(x.bags||0)});return o}
-function currentUser(){return data.users.find(x=>x.id===session?.id)}
-function calc(){let pay=$('entryType').value==='payment';$('saleFields').classList.toggle('hidden',pay);$('paymentFields').classList.toggle('hidden',!pay);let n=pay?Number($('payment').value||0):Number($('bags').value||0)*Number($('rate').value||0);$('calcText').textContent=pay?'Wasooli amount:':`${$('bags').value||0} bori × ${money($('rate').value||0)} =`; $('calcAmount').textContent=money(Math.round(n));return Math.round(n)}
-function showApp(){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');$('who').classList.remove('hidden');$('whoName').textContent=currentUser().name;$('whoRole').textContent=currentUser().role==='admin'?'ADMIN':'WORKER';$('entryWorkerName').textContent=currentUser().name;$('adminOnly').classList.toggle('hidden',currentUser().role!=='admin');$('workerInfo').classList.toggle('hidden',currentUser().role==='admin');render()}
-function login(){let u=data.users.find(x=>x.phone===$('loginPhone').value.trim()&&x.password===$('loginPass').value);if(!u){$('loginError').textContent='Mobile ya password ghalat hai.';return}session={id:u.id};$('loginError').textContent='';selected=data.customers[0]?.id||null;showApp()}
-$('loginBtn').onclick=login;$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-if(!data.users.length){$('firstSetup').classList.remove('hidden');$('loginForm').classList.add('hidden')}
-$('createAdmin').onclick=()=>{let name=$('setupAdminName').value.trim(),phone=$('setupAdminPhone').value.trim(),password=$('setupAdminPass').value;if(!name||!phone||password.length<4){$('loginError').textContent='Name, mobile aur kam az kam 4 character password dein.';return}data.users.push({id:id(),name,phone,password,role:'admin'});save();$('firstSetup').classList.add('hidden');$('loginForm').classList.remove('hidden');$('loginPhone').value=phone;$('loginPass').value=password;login()};
-$('logout').onclick=()=>{session=null;$('app').classList.add('hidden');$('who').classList.add('hidden');$('loginScreen').classList.remove('hidden');$('loginPass').value=''};
-function render(){
- if(!session)return;let c=0,k=0,p=0;data.entries.forEach(x=>{if(x.type==='credit')c+=x.amount;if(x.type==='cash')k+=x.amount;if(x.type==='payment')p+=x.amount});
- $('totalCredit').textContent=money(c);$('totalCash').textContent=money(k);$('totalPaid').textContent=money(p);let st=stockTotals();$('totalStock').textContent=Object.values(st).reduce((a,b)=>a+b,0)+' bori';
- for(let id of ['product','stockProduct']){let old=$(id).value;$(id).innerHTML=data.products.map(x=>`<option value="${safe(x)}">${safe(x)}</option>`).join('');if(data.products.includes(old))$(id).value=old}
- if(!selected||!data.customers.some(x=>x.id===selected))selected=data.customers[0]?.id||null;
- let q=$('searchCustomer').value.toLowerCase();$('customers').innerHTML=data.customers.filter(x=>(x.name+' '+x.phone).toLowerCase().includes(q)).map(x=>`<button class="customer ${x.id===selected?'active':''}" data-cid="${x.id}"><strong>${safe(x.name)}</strong><small>${safe(x.phone||'No phone')} • Balance ${money(bal(x.id))}</small></button>`).join('');
- let cust=data.customers.find(x=>x.id===selected);$('custHeading').textContent=(cust?.name||'Customer')+' — Balance '+money(bal(selected));
- $('history').innerHTML=data.entries.filter(x=>x.customerId===selected).slice().reverse().map(x=>`<div class="item"><div><b>${safe(x.product||'Wasooli')} — ${x.type==='credit'?'Udhar':x.type==='cash'?'Naqad':'Wasooli'}</b><div class="muted">${x.date} • ${safe(x.workerName)} • ${x.type==='payment'?'':x.bags+' bori × '+money(x.rate)+' • '}${money(x.amount)} ${safe(x.note||'')}</div></div><div><button class="btn sec sm" data-edit="${x.id}">Edit</button> <button class="btn red sm" data-del="${x.id}">Delete</button></div></div>`).join('')||'<p class="muted">No entries yet.</p>';
- $('stockList').innerHTML=data.products.map(x=>`<div class="item"><b>${safe(x)}</b><span class="${(st[x]||0)<0?'bad':'good'}">${st[x]||0} bori baqi</span></div>`).join('');
- $('stockHistory').innerHTML=data.stock.slice().reverse().map(x=>`<div class="item"><div><b>${safe(x.product)} +${x.bags} bori</b><div class="muted">${x.date} • ${safe(x.workerName)} • ${safe(x.note||'')}</div></div><button class="btn red sm" data-stockdel="${x.id}">Delete</button></div>`).join('')||'<p class="muted">No stock record.</p>';
- $('workerList').innerHTML=data.users.filter(x=>x.role==='worker').map(x=>`<div class="item"><div><b>${safe(x.name)}</b><div class="muted">${safe(x.phone)}</div></div><button class="btn red sm" data-userdel="${x.id}">Remove</button></div>`).join('')||'<p class="muted">Abhi worker add nahi hua.</p>';
- $('productList').innerHTML=data.products.map(x=>`<div class="item">${safe(x)} ${defaults.includes(x)?'<span class="muted">Default</span>':`<button class="btn red sm" data-prod-del="${safe(x)}">Remove</button>`}</div>`).join('');
- $('entryWorkerName').textContent=currentUser().name;
-}
-$('addCustomer').onsubmit=e=>{e.preventDefault();let n=$('custName').value.trim();if(!n)return;let x={id:id(),name:n,phone:$('custPhone').value.trim()};data.customers.push(x);selected=x.id;e.target.reset();save()};
-$('entryType').onchange=calc;['bags','rate','payment'].forEach(x=>$(x).oninput=calc);
-$('entryForm').onsubmit=e=>{e.preventDefault();let u=currentUser(),type=$('entryType').value,amount=calc(),bags=type==='payment'?0:Number($('bags').value),rate=type==='payment'?0:Number($('rate').value);if(type!=='payment'&&(!bags||rate<0)){alert('Bori aur rate check karein');return}let obj={id:editing||id(),customerId:selected,type,product:type==='payment'?'':$('product').value,bags,rate,amount,date:$('entryDate').value,note:$('note').value.trim(),workerId:u.id,workerName:u.name};if(editing){let i=data.entries.findIndex(x=>x.id===editing);if(i>=0)data.entries[i]=obj}else data.entries.push(obj);editing=null;e.target.reset();$('entryDate').value=today();$('bags').value=1;$('rate').value=4750;$('savedMsg').textContent='Entry saved. Worker: '+u.name;$('savedMsg').classList.remove('hidden');save();calc()};
-$('cancelEdit').onclick=()=>{editing=null;$('entryForm').reset();$('entryDate').value=today();$('bags').value=1;$('rate').value=4750;calc()};
-$('stockForm').onsubmit=e=>{e.preventDefault();let u=currentUser();data.stock.push({id:id(),product:$('stockProduct').value,bags:Number($('stockBags').value),date:$('stockDate').value,note:$('stockNote').value,workerId:u.id,workerName:u.name});e.target.reset();$('stockDate').value=today();save()};
-$('workerForm').onsubmit=e=>{e.preventDefault();if(data.users.filter(x=>x.role==='worker').length>=5){alert('Maximum 5 workers allowed');return}let phone=$('workerPhone').value.trim();if(data.users.some(x=>x.phone===phone)){alert('This mobile number is already registered');return}data.users.push({id:id(),name:$('workerName').value.trim(),phone,password:$('workerPassword').value,role:'worker'});e.target.reset();save()};
-$('productForm').onsubmit=e=>{e.preventDefault();let p=$('newProduct').value.trim();if(p&&!data.products.some(x=>x.toLowerCase()===p.toLowerCase()))data.products.push(p);e.target.reset();save()};
-$('searchCustomer').oninput=render;
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['khata','stock','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab))});
-document.addEventListener('click',e=>{let c=e.target.closest('[data-cid]');if(c){selected=c.dataset.cid;render();return}let ed=e.target.closest('[data-edit]');if(ed){let x=data.entries.find(y=>y.id===ed.dataset.edit);if(!x)return;editing=x.id;$('entryType').value=x.type;$('product').value=x.product;$('bags').value=x.bags||1;$('rate').value=x.rate||4750;$('payment').value=x.amount;$('entryDate').value=x.date;$('note').value=x.note||'';calc();window.scrollTo({top:0,behavior:'smooth'});return}let d=e.target.closest('[data-del]');if(d&&confirm('Delete entry?')){data.entries=data.entries.filter(x=>x.id!==d.dataset.del);save();return}let sd=e.target.closest('[data-stockdel]');if(sd&&confirm('Delete stock entry?')){data.stock=data.stock.filter(x=>x.id!==sd.dataset.stockdel);save();return}let ud=e.target.closest('[data-userdel]');if(ud&&confirm('Remove worker account?')){data.users=data.users.filter(x=>x.id!==ud.dataset.userdel);save();return}let pd=e.target.closest('[data-prod-del]');if(pd&&confirm('Remove product?')){data.products=data.products.filter(x=>x!==pd.dataset.prodDel);save()}});
-$('backup').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ammar-brother-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.users||!x.entries)throw Error('Invalid backup');data=x;save();alert('Backup restored')}catch(err){alert('Backup file sahi nahi hai: '+err.message)}};
-$('entryDate').value=today();$('stockDate').value=today();calc();
-</script>
-</body></html>
+    <section id="sec-cust" class="card">
+      <h2>Customer Khata</h2>
+      <form id="addCustForm" class="grid2">
+        <div><label>Naya Customer Naam</label><input id="newCustName" placeholder="e.g. Haji Ali" required></div>
+        <div><label>Phone (Optional)</label><input id="newCustPhone" placeholder="03xx-xxxxxxx"></div>
+        <div style="grid-column:1/-1"><button class="btn" type="submit">+ Customer Add</button></div>
+      </form>
+
+      <div style="margin-top:14px">
+        <label>Customers List (<span id="custCountText">0</span>/200)</label>
+        <input id="custSearch" placeholder="Naam ya phone se search karein" style="margin-bottom:8px">
+        <div id="custCards" class="cust-grid"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px;background:#f8fbf9">
+        <h2 id="activeCustTitle">Customer Entry</h2>
+        <form id="entryForm" class="grid2">
+          <div>
+            <label>Product</label>
+            <select id="entryProd" required>
+              <option value="22 Number">22 Number</option>
+              <option value="18 Number">18 Number</option>
+              <option value="Meat">Meat</option>
+              <option value="Khal">Khal</option>
+              <option value="Chokar">Chokar</option>
+            </select>
+          </div>
+          <div>
+            <label>Entry Type</label>
+            <select id="entryType">
+              <option value="credit">Udhar (Stock kam + Khata +)</option>
+              <option value="cash">Naqad (Stock kam + Cash +)</option>
+              <option value="payment">Wasooli (Khata se khud minus)</option>
+            </select>
+          </div>
+
+          <div id="saleInputs" class="grid2" style="grid-column:1/-1">
+            <div><label>Bori / Quantity</label><input id="entryBags" type="number" step="any" min="0" value="1" required></div>
+            <div><label>1 Bori ka Rate (Rs) — khud likhein</label><input id="entryRate" type="number" step="any" min="0" value="4750" required></div>
+          </div>
+
+          <div id="paymentInput" class="hidden" style="grid-column:1/-1">
+            <label>Wasooli Raqam (Rs)</label>
+            <input id="paymentAmt" type="number" step="any" min="0" value="0">
+          </div>
+
+          <div style="grid-column:1/-1"><label>Note (Optional)</label><input id="entryNote" placeholder="Slip / Truck"></div>
+
+          <div class="calc-box" style="grid-column:1/-1">
+            <span id="calcFormula" class="muted">1 bori × Rs 4,750 =</span>
+            <strong id="calcTotal">Rs 4,750</strong>
+          </div>
+
+          <div style="grid-column:1/-1" class="acts">
+            <button class="btn" type="submit">Save Entry</button>
+            <button class="btn sec" type="button" id="syncBtn">Sync Cloud</button>
+          </div>
+        </form>
+        <div id="saveMsg" class="msg-ok hidden"></div>
+        <div id="custHistory" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="sec-stock" class="card hidden">
+      <div class="stock-banner">
+        <div class="stock-kpi"><small>REMAINING STOCK (BAQI)</small><strong id="stRemain">0 bori</strong></div>
+        <div class="stock-kpi"><small>MILL / COMPANY IN (+)</small><strong id="stIn" style="color:#123b32">0 bori</strong></div>
+        <div class="stock-kpi"><small>SOLD OUT (-)</small><strong id="stOut" style="color:#b42318">0 bori</strong></div>
+      </div>
+
+      <h2>Company / Mill Se Stock Add Karein</h2>
+      <form id="stockForm" class="grid2">
+        <div><label>Product</label><input id="stockProd" list="prodList" required></div>
+        <datalist id="prodList">
+          <option value="22 Number">
+          <option value="18 Number">
+          <option value="Meat">
+          <option value="Khal">
+          <option value="Chokar">
+        </datalist>
+        <div><label>Bori Aayi</label><input id="stockBags" type="number" step="any" min="0" required></div>
+        <div><label>1 Bori Ki Raqam (Optional)</label><input id="stockRate" type="number" step="any" min="0" placeholder="e.g. 4750"></div>
+        <div><label>Note</label><input id="stockNote" placeholder="Company / Gate pass"></div>
+        <div style="grid-column:1/-1"><button class="btn" type="submit">+ Stock Jama Karein</button></div>
+      </form>
+
+      <h2 style="margin-top:16px">Baqi Stock List</h2>
+      <div id="stockList"></div>
+
+      <h2 style="margin-top:16px">Mill Stock History (Ghalat Entry Delete Karein)</h2>
+      <div id="millHistory"></div>
+
+      <h2 style="margin-top:16px">5 Workers (Naam Badlein &amp; Last Opened Time)</h2>
+      <div id="workerNames"></div>
+
+      <h2 style="margin-top:16px">Online Sync (Firebase JSON)</h2>
+      <textarea id="fbCfg" rows="2" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
+      <div class="acts">
+        <button class="btn sec" type="button" id="saveFbBtn">Save &amp; Live Sync</button>
+        <button class="btn sec" type="button" id="csvBtn">CSV</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    const KEY = 'ammar_short_v13', FB_KEY = 'ammar_short_fb_v13';
+    const COL_KHATA = 'ammar_shop_khata', COL_PRESENCE = 'shop_worker_presence';
+    const DEFAULT_WORKERS = [
+      { id: 'w1', name: 'Worker 1', lastSeen: '' },
+      { id: 'w2', name: 'Worker 2', lastSeen: '' },
+      { id: 'w3', name: 'Worker 3', lastSeen: '' },
+      { id: 'w4', name: 'Worker 4', lastSeen: '' },
+      { id: 'w5', name: 'Worker 5', lastSeen: '' }
+    ];
+    const DEFAULT_STOCK = {
+      '22 Number': { baseBags: 0, bags: 0, rate: 4750 },
+      '18 Number': { baseBags: 0, bags: 0, rate: 4150 },
+      'Meat': { baseBags: 0, bags: 0, rate: 4800 },
+      'Khal': { baseBags: 0, bags: 0, rate: 3850 },
+      'Chokar': { baseBags: 0, bags: 0, rate: 2600 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    function loadSavedState() {
+      const keys = [KEY, 'ammar_short_v12', 'ammar_short_v11', 'ammar_short_v10', 'ammar_short_v9', 'ammar_short_v8'];
+      for (const k of keys) {
+        try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch {}
+      }
+      return null;
+    }
+
+    let state = loadSavedState() || {
+      customers: [{ id: 'c1', name: 'Walk-in Customer', phone: '' }],
+      selectedCust: 'c1',
+      workers: structuredClone(DEFAULT_WORKERS),
+      activeWorker: 'w1',
+      stock: structuredClone(DEFAULT_STOCK),
+      entries: [],
+      updatedAt: Date.now()
+    };
+
+    if (!Array.isArray(state.workers) || state.workers.length !== 5) {
+      const old = Array.isArray(state.workers) ? state.workers : [];
+      state.workers = DEFAULT_WORKERS.map((dw, i) => ({
+        id: dw.id, name: old[i]?.name || dw.name, lastSeen: old[i]?.lastSeen || ''
+      }));
+      if (!state.workers.some(w => w.id === state.activeWorker)) state.activeWorker = 'w1';
+    }
+
+    let db = null, fs = null, unsubState = null, unsubWorkers = [], lockRemote = false;
+
+    function markActiveWorkerOpened() {
+      const w = state.workers.find(x => x.id === state.activeWorker) || state.workers[0];
+      if (!w) return;
+      w.lastSeen = nowTime();
+      w.lastSeenAt = Date.now();
+    }
+
+    function switchTab(t) {
+      const isCust = t === 'cust';
+      $('sec-cust').classList.toggle('hidden', !isCust);
+      $('sec-stock').classList.toggle('hidden', isCust);
+      $('tabBtnCust').classList.toggle('active', isCust);
+      $('tabBtnStock').classList.toggle('active', !isCust);
+    }
+
+    function recalcStock() {
+      const base = {};
+      for (const [k, v] of Object.entries(state.stock || {})) {
+        base[k] = { baseBags: Number(v.baseBags ?? 0), bags: Number(v.baseBags ?? 0), rate: Number(v.rate ?? 0) };
+      }
+      for (const e of state.entries || []) {
+        if (!e.product) continue;
+        if (!base[e.product]) base[e.product] = { baseBags: 0, bags: 0, rate: 0 };
+        if (e.type === 'mill_in') base[e.product].bags += Number(e.bags || 0);
+        if (e.type === 'cash' || e.type === 'credit') base[e.product].bags -= Number(e.bags || 0);
+      }
+      state.stock = base;
+    }
+
+    function getCustomerBalance(custId) {
+      return (state.entries || [])
+        .filter(e => e.customerId === custId && e.type !== 'mill_in')
+        .reduce((s, e) => s + (e.type === 'credit' ? Number(e.amount || 0) : e.type === 'payment' ? -Number(e.amount || 0) : 0), 0);
+    }
+
+    function getCalculatedAmount() {
+      const eType = $('entryType').value;
+      if (eType === 'payment') {
+        const amt = Number($('paymentAmt').value || 0);
+        $('calcFormula').textContent = 'Wasooli Raqam:';
+        $('calcTotal').textContent = 'Rs ' + amt.toLocaleString();
+        return amt;
+      }
+      const bags = Number($('entryBags').value || 0);
+      const rate = Number($('entryRate').value || 0);
+      const total = Math.round(bags * rate);
+      $('calcFormula').textContent = `${bags} bori × Rs ${rate.toLocaleString()} =`;
+      $('calcTotal').textContent = 'Rs ' + total.toLocaleString();
+      return total;
+    }
+
+    function syncEntryFields() {
+      const isPay = $('entryType').value === 'payment';
+      $('saleInputs').classList.toggle('hidden', isPay);
+      $('paymentInput').classList.toggle('hidden', !isPay);
+      $('entryBags').required = !isPay;
+      $('entryRate').required = !isPay;
+      getCalculatedAmount();
+    }
+
+    function save(push = true) {
+      state.updatedAt = Date.now();
+      recalcStock();
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+      if (push && !lockRemote && db) pushCloud(true);
+    }
+
+    function showMsg(text) {
+      const el = $('saveMsg');
+      el.textContent = text;
+      el.classList.remove('hidden');
+    }
+
+    function render() {
+      let credit = 0, cash = 0, paid = 0, totalBags = 0, millIn = 0, soldOut = 0;
+      for (const e of state.entries || []) {
+        if (e.type === 'credit') { credit += Number(e.amount || 0); soldOut += Number(e.bags || 0); }
+        if (e.type === 'cash') { cash += Number(e.amount || 0); soldOut += Number(e.bags || 0); }
+        if (e.type === 'payment') paid += Number(e.amount || 0);
+        if (e.type === 'mill_in') millIn += Number(e.bags || 0);
+      }
+      for (const v of Object.values(state.stock || {})) totalBags += Number(v.bags || 0);
+
+      $('bigCredit').textContent = 'Rs ' + credit.toLocaleString();
+      $('bigCash').textContent = 'Rs ' + cash.toLocaleString();
+      $('bigPaid').textContent = 'Rs ' + paid.toLocaleString();
+      $('bigStock').textContent = totalBags + ' bori';
+
+      $('stRemain').textContent = totalBags + ' bori';
+      $('stIn').textContent = millIn + ' bori';
+      $('stOut').textContent = soldOut + ' bori';
+
+      const hw = $('headerWorker');
+      hw.innerHTML = state.workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+      hw.value = state.activeWorker || state.workers[0].id;
+
+      $('workersStrip').innerHTML = state.workers.map(w => {
+        const isActive = w.id === state.activeWorker;
+        return `<div class="w-card ${isActive ? 'active' : ''}">
+          <strong>${w.name}</strong>
+          <small class="${w.lastSeen ? 'ok' : ''}">${w.lastSeen ? `Opened at ${w.lastSeen}` : 'Not opened yet'}</small>
+        </div>`;
+      }).join('');
+
+      const prodSel = $('entryProd');
+      const curProd = prodSel.value || '22 Number';
+      const names = Array.from(new Set([...Object.keys(DEFAULT_STOCK), ...Object.keys(state.stock || {})]));
+      prodSel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+      prodSel.value = names.includes(curProd) ? curProd : names[0];
+
+      if (!state.customers.some(c => c.id === state.selectedCust)) state.selectedCust = state.customers[0]?.id || 'c1';
+      const q = ($('custSearch').value || '').toLowerCase().trim();
+      const custs = state.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q));
+      $('custCountText').textContent = String(state.customers.length);
+
+      $('custCards').innerHTML = custs.map(c => {
+        const bal = getCustomerBalance(c.id);
+        return `<button type="button" class="cust-card ${c.id === state.selectedCust ? 'active' : ''}" data-cid="${c.id}">
+          <strong>${c.name}</strong>
+          <small class="${bal > 0 ? 'bad' : 'ok'}">Udhar: Rs ${bal.toLocaleString()}</small>
+          <small>${c.phone || 'No phone'}</small>
+        </button>`;
+      }).join('') || '<div class="muted">Koi customer nahi mila.</div>';
+
+      const curCust = state.customers.find(c => c.id === state.selectedCust);
+      const custEntries = (state.entries || []).filter(e => e.customerId === state.selectedCust && e.type !== 'mill_in');
+      $('activeCustTitle').textContent = `${curCust?.name || 'Customer'} — Udhar Baqi: Rs ${getCustomerBalance(state.selectedCust).toLocaleString()}`;
+
+      syncEntryFields();
+
+      $('custHistory').innerHTML = custEntries.slice().reverse().map(e => {
+        const wName = state.workers.find(w => w.id === e.workerId)?.name || '';
+        const tag = e.type === 'payment' ? 'Wasooli (-)' : e.type === 'credit' ? 'Udhar (+)' : 'Naqad';
+        return `<div class="item">
+          <div>
+            <strong>${e.product || '-'}</strong> <span class="${e.type === 'payment' ? 'ok' : e.type === 'credit' ? 'bad' : ''}">[${tag}]</span>
+            <div class="muted">${e.date} • ${wName} • ${e.bags} bori${e.rate ? ` × ${Number(e.rate).toLocaleString()}` : ''} • Rs ${Number(e.amount || 0).toLocaleString()}</div>
+          </div>
+          <div class="acts">
+            <button class="btn sec sm" type="button" data-edit="${e.id}">Edit</button>
+            <button class="btn red sm" type="button" data-del="${e.id}">Del</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="muted">Is customer ki koi entry nahi.</div>';
+
+      $('stockList').innerHTML = Object.entries(state.stock).map(([name, info]) =>
+        `<div class="item"><div><strong>${name}</strong> <span class="muted">Rate: Rs ${Number(info.rate || 0).toLocaleString()}</span></div><div class="${Number(info.bags) <= 5 ? 'bad' : 'ok'}">${info.bags} bori baqi</div></div>`
+      ).join('');
+
+      const millEntries = (state.entries || []).filter(e => e.type === 'mill_in').slice().reverse();
+      $('millHistory').innerHTML = millEntries.map(e => {
