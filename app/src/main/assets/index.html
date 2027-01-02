@@ -26,16 +26,14 @@
 <section id="activity" class="tab hidden"><div class="panel"><h3>Worker Activity — Admin Only</h3><div id="activityList"></div></div></section></div><footer>AMMAR &amp; BROTHER TRADER · Online Build</footer></main>
 
 <script>
-function earlyLoginFallback() {
-  var u = document.getElementById("user");
-  var name = u ? u.value.trim() : "";
-  if (!name) { alert("Apna naam enter karein"); return; }
-  window.__pendingUser = name;
-  if (typeof window.login === "function") {
-    window.login();
-  } else {
-    var isAdm = name.toLowerCase() === "admin";
-    var actNav = document.getElementById("activityNav");
-    if (actNav) actNav.classList.toggle("hidden", !isAdm);
-    var who = document.getElementById("who");
-    if (who) who.te
+window.__abtOpenApp = function(name) {
+  var clean = String(name || "").trim();
+  if (!clean) { alert("Apna naam enter karein"); return; }
+  window.__pendingUser = clean;
+  var isAdm = clean.toLowerCase() === "admin";
+  var actNav = document.getElementById("activityNav");
+  if (actNav) actNav.classList.toggle("hidden", !isAdm);
+  var who = document.getElementById("who");
+  if (who) who.textContent = clean;
+  var loginEl = document.getElementById("login");
+  var appEl = document.getElementById("app");
