@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#1f2937;font-family:Arial,sans-serif}header{background:linear-gradient(120deg,#7f1d1d,#b91c1c);color:#fff;padding:20px}header h1{margin:0;font-size:23px}header p{margin:6px 0 0;font-size:13px}main{max-width:1050px;margin:16px auto;padding:0 12px}.warning,.panel,.stat{background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:14px;margin-bottom:13px}.warning{background:#fff7ed;border-color:#fed7aa;color:#9a3412;font-size:13px;line-height:1.6}.login{max-width:420px;margin:35px auto}.hidden{display:none!important}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{margin-bottom:10px}.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:5px;color:#475569}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white;font-size:14px}textarea{min-height:60px}button{border:0;border-radius:9px;padding:10px 14px;font-weight:bold;cursor:pointer}.primary{background:#991b1b;color:white}.secondary{background:#e5e7eb;color:#1f2937}.danger{background:#fee2e2;color:#991b1b}nav{display:flex;gap:6px;overflow:auto;margin:12px 0}nav button{white-space:nowrap;background:#fff;border:1px solid #ddd}nav button.active{background:#991b1b;color:white}nav button.nav-muted{background:#e5e7eb;color:#374151;border-color:#cbd5e1}nav button.nav-muted.active{background:#991b1b;color:#fff}.daily-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 13px;padding:12px;background:#e5e7eb;border:1px solid #cbd5e1;border-radius:13px}.daily-item{min-width:0;padding:8px 10px;background:#f8fafc;border:1px solid #d1d5db;border-radius:9px}.daily-item small{display:block;color:#64748b;font-size:12px;margin-bottom:5px}.daily-item b{font-size:17px;color:#1f2937}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat small{display:block;color:#64748b;margin-bottom:7px}.stat b{font-size:18px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.calc{padding:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:9px;margin:5px 0 12px;font-weight:bold}.hint{font-size:12px;color:#64748b;line-height:1.5}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:610px;font-size:13px}td,th{padding:10px 7px;border-bottom:1px solid #e5e7eb;text-align:right}th{background:#f8fafc;color:#475569}.empty{text-align:center;color:#64748b;padding:20px}.toast{position:fixed;z-index:9999;bottom:18px;left:50%;transform:translateX(-50%);background:#166534;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 5px 20px #0003;font-weight:bold;max-width:90%;text-align:center}.toast.hidden{display:none!important}.sync-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#334155;margin-bottom:10px}.online-strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.online-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:bold;background:#ecfdf5;color:#166534;border:1px solid #bbf7d0}.online-pill.offline{background:#f1f5f9;color:#475569;border-color:#cbd5e1}.dot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block}.online-pill.offline .dot{background:#94a3b8}footer{text-align:center;color:#64748b;font-size:11px;padding:12px}@media(max-width:650px){.row{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.daily-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}.daily-item{padding:8px}.daily-item b{font-size:15px}header h1{font-size:20px}}
 </style></head><body><header><h1>AMMAR &amp; BROTHER TRADER</h1><p>Dukaan, Customer Aur Maal Ka Hisaab</p></header><main>
 <div class="warning"><b>Zaroori Baat:</b> Yeh online Firestore version hai. Tamam hisaab workers ke darmiyan live sync hota hai aur internet na ho to local cache backup kaam karta hai.</div>
-<section id="login" class="panel login"><h2>Apna Naam Likhein</h2><div class="field"><label>Kaarkun Ya Malik Ka Naam</label><input id="user" placeholder="Apna naam likhein"></div><button type="button" class="primary" style="width:100%" onclick="earlyLoginFallback()">Shuru Karein</button><p class="hint">Kisi raaz ke lafz ki zaroorat nahi. Sirf apna naam likhein.</p></section>
+<section id="login" class="panel login"><h2>Apna Naam Likhein</h2><div class="field"><label>Kaarkun Ya Malik Ka Naam</label><input id="user" placeholder="Apna naam likhein"></div><button type="button" class="primary" style="width:100%" onclick="var n=(document.getElementById('user').value||'').trim();if(!n){alert('Apna naam enter karein');return;}window.__pendingUser=n;document.getElementById('who').textContent=n;document.getElementById('activityNav').classList.toggle('hidden',n.toLowerCase()!=='admin');document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');if(typeof window.__abtAfterLogin==='function'){try{window.__abtAfterLogin(n);}catch(_){}}">Shuru Karein</button><p class="hint">Kisi raaz ke lafz ki zaroorat nahi. Sirf apna naam likhein.</p></section>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div><div id="app" class="hidden"><div class="panel sync-bar"><div><b id="who">Admin</b> · <span id="syncStatus">Local mode</span></div><button type="button" class="secondary" onclick="logout()">Bahar Niklein</button></div><div class="panel hidden" id="liveWorkersPanel"><b style="display:block;margin-bottom:6px;font-size:13px">Live Online Kaarkun</b><div class="online-strip" id="onlineWorkersStrip"></div></div><nav id="nav"><button type="button" class="active" data-t="dash">Summary</button><button type="button" class="nav-muted" data-t="buy">Mill Se Maal Mangwaya</button><button type="button" class="nav-muted" data-t="mill">Mill Ka Khata</button><button type="button" class="nav-muted" data-t="customers">Customer</button><button type="button" class="nav-muted" data-t="expenses">Dukaan Ka Kharcha</button><button type="button" class="nav-muted" data-t="sale">Sale</button><button type="button" class="nav-muted" data-t="receive">Wasooli</button><button type="button" class="nav-muted" data-t="products">Product</button><button type="button" class="nav-muted" data-t="reports">Reports</button><button type="button" class="nav-muted" data-t="history">Hisaab</button><button type="button" class="nav-muted" data-t="workers">Kaarkun</button><button type="button" class="nav-muted" data-t="stock">Baqi Maal</button><button type="button" class="nav-muted hidden" data-t="activity" id="activityNav">Worker Activity (Admin)</button></nav><div class="daily-overview" aria-label="Daily and total shop summary"><div class="daily-item"><small>Aaj Ka Udhar</small><b id="topUdhar">Rs 0</b></div><div class="daily-item"><small>Aaj Ka Kharcha</small><b id="topExpense">Rs 0</b></div><div class="daily-item"><small>Aaj Ki Bori</small><b id="topBags">0</b></div><div class="daily-item"><small>Aaj Ki Total Sale</small><b id="topSale">Rs 0</b></div><div class="daily-item"><small>Shuru Se Kul Udhar Sale</small><b id="topAllCredit">Rs 0</b></div><div class="daily-item"><small>Shuru Se Kul Wasooli</small><b id="topAllReceived">Rs 0</b></div><div class="daily-item"><small>Ab Tak Kul Baqi Udhar</small><b id="topOutstanding">Rs 0</b></div></div>
 <section id="dash" class="tab"><div class="grid"><div class="stat"><small>Customer</small><b id="nCust">0</b></div><div class="stat"><small>Baqi Maal</small><b id="nBaqiMaal">0</b></div><div class="stat"><small>Kul Khareed</small><b id="nBuy">Rs 0</b></div><div class="stat"><small>Total Sale</small><b id="nSale">Rs 0</b></div></div><div class="panel"><h3>Baqi Maal Summary</h3><div id="dashBaqiMaal"></div></div></section>
 <section id="reports" class="tab hidden">
@@ -25,15 +25,408 @@
 <section id="expenses" class="tab hidden"><div class="panel"><h3>Dukaan Ke Kharchay</h3><input type="hidden" id="eid"><div class="row"><div class="field"><label>Tareekh *</label><input type="date" id="edate"></div><div class="field"><label>Kharchay Ki Qism *</label><select id="etype"><option value="Salary">Tankhwa / Salary</option><option value="Transport">Gaari / Transport Kiraya</option><option value="Petrol">Petrol</option><option value="Tea/Food">Chai / Khana</option><option value="Shop">Dukaan Ka Kharcha</option><option value="Other">Doosra Kharcha</option></select></div></div><div class="row"><div class="field"><label>Kis Ko / Kis Liye Diye?</label><input id="eperson"></div><div class="field"><label>Raqam (Rs) *</label><input type="number" min="1" id="eamount"></div></div><div class="field"><label>Mazeed Tafseel</label><input id="enote"></div><button type="button" class="primary" onclick="saveExpense()">Kharcha Save Karein</button> <button type="button" class="secondary" onclick="clearExpense()">Clear</button></div><div class="panel"><h3>Kharchon Ki Fehrist</h3><div class="field"><label>Mahina</label><input type="month" id="expenseMonth" onchange="renderExpenses()"></div><div id="expenseList"></div></div></section>
 <section id="activity" class="tab hidden"><div class="panel"><h3>Worker Activity — Admin Only</h3><div id="activityList"></div></div></section></div><footer>AMMAR &amp; BROTHER TRADER · Online Build</footer></main>
 
-<script>
-window.__abtOpenApp = function(name) {
-  var clean = String(name || "").trim();
-  if (!clean) { alert("Apna naam enter karein"); return; }
-  window.__pendingUser = clean;
-  var isAdm = clean.toLowerCase() === "admin";
-  var actNav = document.getElementById("activityNav");
-  if (actNav) actNav.classList.toggle("hidden", !isAdm);
-  var who = document.getElementById("who");
-  if (who) who.textContent = clean;
-  var loginEl = document.getElementById("login");
-  var appEl = document.getElementById("app");
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAE4HOOYszmFO3PqHS85OJAXDnpYOtmGTI",
+  authDomain: "ammar-brother-trader.firebaseapp.com",
+  projectId: "ammar-brother-trader",
+  storageBucket: "ammar-brother-trader.firebasestorage.app",
+  messagingSenderId: "534049643000",
+  appId: "1:534049643000:web:5ef8aa7ba3b2b41b1d1e0d"
+};
+
+const SHOP_DOC_PATH = ["shops", "ammar_brother_trader"];
+const CACHE_KEY = "abt_trader_demo";
+
+const DEFAULT_DATA = () => ({
+  seq: 1,
+  customers: [],
+  products: [
+    { id: "p1", name: "Dairylac 22 Number", cost: 0, price: 0 },
+    { id: "p2", name: "Dairylac 18 Number", cost: 0, price: 0 },
+    { id: "p3", name: "Dairylac Meat", cost: 0, price: 0 }
+  ],
+  buy: [], sale: [], receive: [], workers: [], millPayments: [], expenses: [], activity: [], presence: {}
+});
+
+const $ = x => document.getElementById(x);
+const today = () => new Date().toISOString().slice(0, 10);
+const rs = n => "Rs " + Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 });
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let D = (() => {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null") || DEFAULT_DATA(); }
+  catch (_) { return DEFAULT_DATA(); }
+})();
+let current = "Admin", activeCustomerId = null, shopDocRef = null, presenceTimer = null;
+
+function normalizeData(raw) {
+  const base = DEFAULT_DATA();
+  const x = Object.assign(base, raw || {});
+  ["customers", "buy", "sale", "receive", "workers", "millPayments", "expenses", "activity"].forEach(k => {
+    if (!Array.isArray(x[k])) x[k] = [];
+  });
+  if (!x.presence || typeof x.presence !== "object") x.presence = {};
+  if (!Array.isArray(x.products) || !x.products.length) x.products = base.products;
+  x.seq = Number(x.seq || 1);
+  return x;
+}
+D = normalizeData(D);
+
+function setSyncStatus(t) { if ($("syncStatus")) $("syncStatus").textContent = t; }
+function id() { return "i" + D.seq++; }
+let toastTimer;
+function notify(msg) {
+  const el = $("toast"); if (!el) return;
+  el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+async function save(msg = "Hisaab mehfooz ho gaya") {
+  D = normalizeData(D);
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(D)); } catch (_) {}
+  render();
+  if (shopDocRef) {
+    try {
+      setSyncStatus("Syncing...");
+      await setDoc(shopDocRef, { ...D, updatedAt: new Date().toISOString(), updatedBy: current }, { merge: true });
+      setSyncStatus("Live Online");
+      notify(msg);
+    } catch (_) {
+      setSyncStatus("Offline cache");
+      notify(msg + " (Offline)");
+    }
+  } else {
+    notify(msg);
+  }
+}
+
+async function pushPresence(online = true) {
+  if (!shopDocRef || !current) return;
+  const key = current.trim().toLowerCase().replace(/[^a-z0-9_-]/gi, "_") || "user";
+  const nowIso = new Date().toISOString();
+  D.presence[key] = { name: current, online: !!online, lastSeen: nowIso };
+  try {
+    await setDoc(shopDocRef, { presence: { [key]: D.presence[key] } }, { merge: true });
+  } catch (_) {}
+}
+
+function startPresenceLoop() {
+  clearInterval(presenceTimer);
+  pushPresence(true);
+  presenceTimer = setInterval(() => {
+    if (!$("app")?.classList.contains("hidden")) pushPresence(true);
+  }, 25000);
+}
+
+function renderPresence() {
+  const panel = $("liveWorkersPanel"), strip = $("onlineWorkersStrip");
+  if (!panel || !strip) return;
+  if (!isAdmin()) { panel.classList.add("hidden"); return; }
+  panel.classList.remove("hidden");
+  const now = Date.now();
+  const entries = Object.values(D.presence || {}).sort((a, b) => String(b.lastSeen || "").localeCompare(String(a.lastSeen || "")));
+  if (!entries.length) {
+    strip.innerHTML = '<span class="hint">Abhi kisi worker ka live signal nahi aaya.</span>';
+    return;
+  }
+  strip.innerHTML = entries.map(p => {
+    const ageMs = now - Date.parse(p.lastSeen || 0);
+    const isLive = !!p.online && Number.isFinite(ageMs) && ageMs < 75000;
+    const label = isLive ? "Online" : "Offline";
+    return `<span class="online-pill ${isLive ? "" : "offline"}"><span class="dot"></span>${esc(p.name || "Worker")} · ${label}</span>`;
+  }).join("");
+}
+
+function isAdmin() { return current.trim().toLowerCase() === "admin"; }
+function canChange(x) { return !!x && (isAdmin() || (!!x.worker && x.worker === current)); }
+function audit(kind, action, item, before = null, after = null) {
+  D.activity.unshift({ id: id(), kind, action, recordId: item?.id || "", actor: current, at: new Date().toISOString(), before, after });
+}
+
+function login() {
+  const name = (window.__pendingUser || $("user")?.value || "").trim();
+  if (!name) return alert("Apna naam enter karein");
+  current = name;
+  $("who").textContent = current;
+  $("activityNav").classList.toggle("hidden", !isAdmin());
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  startPresenceLoop();
+  render();
+}
+function logout() {
+  pushPresence(false);
+  clearInterval(presenceTimer);
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("user").value = "";
+}
+function tab(t) {
+  if (t === "activity" && !isAdmin()) return alert("Activity record sirf Admin dekh sakta hai.");
+  document.querySelectorAll(".tab").forEach(x => x.classList.add("hidden"));
+  $(t).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x.dataset.t === t));
+  render();
+}
+$("nav").onclick = e => { const b = e.target.closest("button[data-t]"); if (b) tab(b.dataset.t); };
+
+function fill(el, arr, blank = false) {
+  const old = el.value;
+  el.innerHTML = blank ? '<option value="">Select</option>' : "";
+  arr.forEach(x => { const o = document.createElement("option"); o.value = x.id; o.textContent = x.name; el.append(o); });
+  if (arr.some(x => x.id === old)) el.value = old;
+}
+function stock(pid) { return D.buy.filter(x => x.pid === pid).reduce((s, x) => s + Number(x.bags || 0), 0) - D.sale.filter(x => x.pid === pid).reduce((s, x) => s + Number(x.bags || 0), 0); }
+function pname(pid) { return D.products.find(x => x.id === pid)?.name || "Maal Ki Qism"; }
+function cname(cid) { return D.customers.find(x => x.id === cid)?.name || "Customer"; }
+const sum = (a, fn) => a.reduce((n, x) => n + fn(x), 0);
+
+function saveCustomer() {
+  const name = $("cname").value.trim(), cid = $("cid").value;
+  if (!name) return alert("Customer ka naam likhein");
+  const o = { id: cid || id(), name, phone: $("cphone").value.trim(), address: $("caddress").value.trim() };
+  const i = D.customers.findIndex(x => x.id === o.id);
+  i < 0 ? D.customers.push(o) : D.customers.splice(i, 1, o);
+  clearCustomer(); save("Customer mehfooz ho gaya");
+}
+function clearCustomer() { ["cid", "cname", "cphone", "caddress"].forEach(x => $(x).value = ""); }
+function editCustomer(cid) { const x = D.customers.find(z => z.id === cid); if (!x) return; $("cid").value = x.id; $("cname").value = x.name; $("cphone").value = x.phone || ""; $("caddress").value = x.address || ""; tab("customers"); }
+function delCustomer(cid) {
+  const udhar = sum(D.sale.filter(x => x.cid === cid && x.type === "credit"), x => Number(x.amount || 0));
+  const wasool = sum(D.receive.filter(x => x.cid === cid), x => Number(x.amount || 0));
+  if (udhar - wasool > 0.009) return alert("Is Customer ka " + rs(udhar - wasool) + " Udhar baqi hai.");
+  if (!confirm("Delete karna hai?")) return;
+  D.sale = D.sale.filter(x => x.cid !== cid); D.receive = D.receive.filter(x => x.cid !== cid); D.customers = D.customers.filter(x => x.id !== cid);
+  if (activeCustomerId === cid) { activeCustomerId = null; $("customerDetail").classList.add("hidden"); }
+  save("Customer delete ho gaya");
+}
+function renderCustomers() {
+  const q = ($("csearch")?.value || "").toLowerCase(), a = D.customers.filter(x => (x.name + (x.phone || "")).toLowerCase().includes(q));
+  $("customerList").innerHTML = a.length ? '<div class="tablewrap"><table><tr><th>Naam</th><th>Phone</th><th>Pata</th><th>Kaam</th></tr>' + a.map(x => `<tr onclick="showCustomerDetail('${esc(x.id)}')" style="cursor:pointer"><td>${esc(x.name)}</td><td>${esc(x.phone || "")}</td><td>${esc(x.address || "")}</td><td><button type="button" class="primary" onclick="event.stopPropagation();showCustomerDetail('${esc(x.id)}')">Khata</button> <button type="button" class="secondary" onclick="event.stopPropagation();editCustomer('${esc(x.id)}')">Edit</button> <button type="button" class="danger" onclick="event.stopPropagation();delCustomer('${esc(x.id)}')">Delete</button></td></tr>`).join("") + "</table></div>" : '<div class="empty">Koi customer nahi</div>';
+}
+function showCustomerDetail(cid) {
+  activeCustomerId = cid; const c = D.customers.find(x => x.id === cid); if (!c) return;
+  const sales = D.sale.filter(x => x.cid === cid).sort((a, b) => b.date.localeCompare(a.date));
+  const pays = D.receive.filter(x => x.cid === cid).sort((a, b) => b.date.localeCompare(a.date));
+  const udhar = sum(sales.filter(x => x.type === "credit"), x => Number(x.amount || 0)), wasool = sum(pays, x => Number(x.amount || 0));
+  const rows = sales.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(pname(x.pid))}</td><td>${x.bags}</td><td>${rs(x.rate)}</td><td>${x.type === "credit" ? "Udhar" : "Naqd"}</td><td>${rs(x.amount)}</td><td><button type="button" class="secondary" onclick="edit('sale','${x.id}')">Edit</button> <button type="button" class="danger" onclick="del('sale','${x.id}')">Delete</button></td></tr>`).join("");
+  const pr = pays.map(x => `<tr><td>${esc(x.date)}</td><td>${rs(x.amount)}</td><td>${esc(x.note || "—")}</td><td><button type="button" class="secondary" onclick="edit('receive','${x.id}')">Edit</button> <button type="button" class="danger" onclick="del('receive','${x.id}')">Delete</button></td></tr>`).join("");
+  $("customerDetail").classList.remove("hidden");
+  $("customerDetail").innerHTML = `<div class="actions" style="justify-content:space-between"><h3>${esc(c.name)}</h3><button type="button" class="secondary" onclick="closeCustomerDetail()">Close</button></div><div class="grid"><div class="stat"><small>Kul Udhar</small><b>${rs(udhar)}</b></div><div class="stat"><small>Kul Wasooli</small><b>${rs(wasool)}</b></div><div class="stat"><small>Baqi Udhar</small><b>${rs(udhar - wasool)}</b></div></div><h4>Sale</h4>${rows ? `<div class="tablewrap"><table><tr><th>Tareekh</th><th>Maal</th><th>Bags</th><th>Rate</th><th>Qism</th><th>Raqam</th><th>Action</th></tr>${rows}</table></div>` : '<p class="empty">Koi sale nahi</p>'}<h4>Wasooli</h4>${pr ? `<div class="tablewrap"><table><tr><th>Tareekh</th><th>Raqam</th><th>Tafseel</th><th>Action</th></tr>${pr}</table></div>` : '<p class="empty">Koi wasooli nahi</p>'}`;
+}
+function closeCustomerDetail() { activeCustomerId = null; $("customerDetail").classList.add("hidden"); }
+
+function calcBuy() { $("btotal").textContent = "Kul Khareed: " + rs(+$("bbags").value * +$("brate").value); }
+function calcSale() { $("stotal").textContent = "Kul Raqam: " + rs(+$("sbags").value * +$("srate").value); }
+function saveBuy() {
+  const pid = $("bprod").value, bags = +$("bbags").value, rate = +$("brate").value, date = $("bdate").value, old = $("bid").value;
+  if (!pid || !date || bags <= 0) return alert("Tareekh, maal aur bags likhein");
+  const o = { date, pid, bags, rate, amount: bags * rate, note: $("bnote").value };
+  const target = old ? D.buy.find(x => x.id === old) : null, before = target ? { ...target } : null;
+  if (target) { if (!canChange(target)) return alert("Sirf apni entry edit ho sakti hai."); Object.assign(target, o); audit("Mill Purchase", "EDIT", target, before, target); }
+  else { const fresh = { id: id(), ...o, worker: current }; D.buy.push(fresh); audit("Mill Purchase", "CREATE", fresh, null, fresh); }
+  clearBuy(); save("Purchase mehfooz ho gayi");
+}
+function clearBuy() { ["bid", "bbags", "brate", "bnote"].forEach(x => $(x).value = ""); $("bdate").value = today(); calcBuy(); }
+
+function saveMillPayment() {
+  const amount = Number($("mpamount").value), date = $("mpdate").value, old = $("mpid").value;
+  if (!date || amount <= 0) return alert("Tareekh aur raqam likhein");
+  const o = { date, amount, note: $("mpnote").value };
+  const target = old ? D.millPayments.find(x => x.id === old) : null, before = target ? { ...target } : null;
+  if (target) { if (!canChange(target)) return alert("Sirf apni entry edit ho sakti hai."); Object.assign(target, o); audit("Mill Payment", "EDIT", target, before, target); }
+  else { const fresh = { id: id(), ...o, worker: current }; D.millPayments.push(fresh); audit("Mill Payment", "CREATE", fresh, null, fresh); }
+  clearMillPayment(); save("Mill payment mehfooz ho gayi");
+}
+function clearMillPayment() { ["mpid", "mpamount", "mpnote"].forEach(x => $(x).value = ""); $("mpdate").value = today(); }
+function renderMillKhata() {
+  const purchases = sum(D.buy, x => Number(x.amount || 0)), paid = sum(D.millPayments, x => Number(x.amount || 0));
+  $("millTotalPurchase").textContent = rs(purchases); $("millTotalPaid").textContent = rs(paid); $("millBalance").textContent = rs(purchases - paid);
+  let entries = [];
+  D.buy.forEach(x => entries.push({ id: x.id, kind: "buy", date: x.date, desc: "Mill Purchase", bags: x.bags, debit: Number(x.amount || 0), credit: 0, note: x.note || "" }));
+  D.millPayments.forEach(x => entries.push({ id: x.id, kind: "millPayments", date: x.date, desc: "Mill Payment", bags: "—", debit: 0, credit: Number(x.amount || 0), note: x.note || "" }));
+  entries.sort((a, b) => a.date.localeCompare(b.date));
+  let run = 0; entries = entries.map(x => { run += x.debit - x.credit; return { ...x, balance: run }; });
+  $("millLedger").innerHTML = entries.length ? '<div class="tablewrap"><table><tr><th>Date</th><th>Details</th><th>Bags</th><th>Bill</th><th>Paid</th><th>Balance</th><th>Action</th></tr>' + entries.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.desc)} ${esc(x.note)}</td><td>${x.bags}</td><td>${x.debit ? rs(x.debit) : "—"}</td><td>${x.credit ? rs(x.credit) : "—"}</td><td><b>${rs(x.balance)}</b></td><td><button type="button" class="secondary" onclick="edit('${x.kind}','${x.id}')">Edit</button> <button type="button" class="danger" onclick="del('${x.kind}','${x.id}')">Delete</button></td></tr>`).join("") + "</table></div>" : '<div class="empty">Koi record nahi</div>';
+}
+
+function saveSale() {
+  const cid = $("scust").value, pid = $("sprod").value, bags = +$("sbags").value, rate = +$("srate").value, date = $("sdate").value, old = $("sid").value;
+  if (!cid || !pid || !date || bags <= 0) return alert("Customer, maal, tareekh aur bags likhein");
+  const prod = D.products.find(p => p.id === pid);
+  const o = { date, cid, pid, bags, rate, cost: Number(prod?.cost || 0), type: $("stype").value, amount: bags * rate, note: $("snote").value };
+  const target = old ? D.sale.find(x => x.id === old) : null, before = target ? { ...target } : null;
+  if (target) { if (!canChange(target)) return alert("Sirf apni entry edit ho sakti hai."); Object.assign(target, o); audit("Sale", "EDIT", target, before, target); }
+  else { const fresh = { id: id(), ...o, worker: current }; D.sale.push(fresh); audit("Sale", "CREATE", fresh, null, fresh); }
+  clearSale(); save("Sale mehfooz ho gayi");
+}
+function clearSale() { ["sid", "sbags", "srate", "snote"].forEach(x => $(x).value = ""); $("sdate").value = today(); $("stype").value = "credit"; calcSale(); }
+
+function saveReceive() {
+  const cid = $("rcust").value, amount = +$("ramount").value, date = $("rdate").value, old = $("rid").value;
+  if (!cid || !date || amount <= 0) return alert("Customer, tareekh aur raqam likhein");
+  const o = { date, cid, amount, note: $("rnote").value };
+  const target = old ? D.receive.find(x => x.id === old) : null, before = target ? { ...target } : null;
+  if (target) { if (!canChange(target)) return alert("Sirf apni entry edit ho sakti hai."); Object.assign(target, o); audit("Wasooli", "EDIT", target, before, target); }
+  else { const fresh = { id: id(), ...o, worker: current }; D.receive.push(fresh); audit("Wasooli", "CREATE", fresh, null, fresh); }
+  clearReceive(); save("Wasooli mehfooz ho gayi");
+}
+function clearReceive() { ["rid", "ramount", "rnote"].forEach(x => $(x).value = ""); $("rdate").value = today(); }
+
+function edit(kind, eid) {
+  const x = (D[kind] || []).find(z => z.id === eid); if (!x) return;
+  if (!canChange(x)) return alert("Sirf apni entry edit ho sakti hai.");
+  if (kind === "buy") { $("bid").value = x.id; $("bdate").value = x.date; $("bprod").value = x.pid; $("bbags").value = x.bags; $("brate").value = x.rate; $("bnote").value = x.note || ""; calcBuy(); }
+  if (kind === "sale") { $("sid").value = x.id; $("sdate").value = x.date; $("scust").value = x.cid; $("sprod").value = x.pid; $("sbags").value = x.bags; $("srate").value = x.rate; $("stype").value = x.type; $("snote").value = x.note || ""; calcSale(); }
+  if (kind === "receive") { $("rid").value = x.id; $("rdate").value = x.date; $("rcust").value = x.cid; $("ramount").value = x.amount; $("rnote").value = x.note || ""; }
+  if (kind === "millPayments") { $("mpid").value = x.id; $("mpdate").value = x.date; $("mpamount").value = x.amount; $("mpnote").value = x.note || ""; }
+  tab(kind === "millPayments" ? "mill" : kind);
+}
+function del(kind, eid) {
+  const item = (D[kind] || []).find(x => x.id === eid); if (!item) return;
+  if (!canChange(item)) return alert("Sirf apni entry delete ho sakti hai.");
+  if (!confirm("Delete karna hai?")) return;
+  audit(kind, "DELETE", item, item, null);
+  D[kind] = D[kind].filter(x => x.id !== eid); save("Entry delete ho gayi");
+}
+
+function saveProduct() {
+  const name = $("prname").value.trim(), pid = $("prid").value; if (!name) return alert("Naam likhein");
+  const o = { id: pid || id(), name, cost: +$("prcost").value || 0, price: +$("prprice").value || 0 };
+  const i = D.products.findIndex(x => x.id === o.id); i < 0 ? D.products.push(o) : D.products.splice(i, 1, o);
+  clearProduct(); save("Product mehfooz ho gaya");
+}
+function clearProduct() { ["prid", "prname", "prcost", "prprice"].forEach(x => $(x).value = ""); }
+function editProduct(pid) { const x = D.products.find(z => z.id === pid); if (!x) return; $("prid").value = x.id; $("prname").value = x.name; $("prcost").value = x.cost; $("prprice").value = x.price; }
+function delProduct(pid) { if (!confirm("Delete karna hai?")) return; D.products = D.products.filter(x => x.id !== pid); save(); }
+
+function renderStock() { $("stockTable").innerHTML = '<div class="tablewrap"><table><tr><th>Maal</th><th>Khareed</th><th>Sale</th><th>Baqi</th></tr>' + D.products.map(x => `<tr><td>${esc(x.name)}</td><td>${sum(D.buy.filter(y => y.pid === x.id), y => Number(y.bags || 0))}</td><td>${sum(D.sale.filter(y => y.pid === x.id), y => Number(y.bags || 0))}</td><td><b>${stock(x.id)}</b></td></tr>`).join("") + "</table></div>"; }
+function renderProducts() { $("productList").innerHTML = '<div class="tablewrap"><table><tr><th>Maal</th><th>Cost</th><th>Price</th><th>Baqi</th><th>Kaam</th></tr>' + D.products.map(x => `<tr><td>${esc(x.name)}</td><td>${rs(x.cost)}</td><td>${rs(x.price)}</td><td>${stock(x.id)}</td><td><button type="button" class="secondary" onclick="editProduct('${x.id}')">Edit</button> <button type="button" class="danger" onclick="delProduct('${x.id}')">Delete</button></td></tr>`).join("") + "</table></div>"; }
+function renderHistory() {
+  const f = $("filter")?.value || "all"; let a = [];
+  if (f === "all" || f === "buy") D.buy.forEach(x => a.push({ ...x, k: "buy", desc: "Khareed", name: pname(x.pid) }));
+  if (f === "all" || f === "sale") D.sale.forEach(x => a.push({ ...x, k: "sale", desc: x.type === "credit" ? "Udhar Sale" : "Naqd Sale", name: cname(x.cid) + " / " + pname(x.pid) }));
+  if (f === "all" || f === "receive") D.receive.forEach(x => a.push({ ...x, k: "receive", desc: "Wasooli", name: cname(x.cid) }));
+  a.sort((x, y) => y.date.localeCompare(x.date));
+  $("historyList").innerHTML = a.length ? '<div class="tablewrap"><table><tr><th>Tareekh</th><th>Qism</th><th>Details</th><th>Bags</th><th>Amount</th><th>Worker</th><th>Kaam</th></tr>' + a.map(x => `<tr><td>${x.date}</td><td>${x.desc}</td><td>${esc(x.name)} ${esc(x.note || "")}</td><td>${x.bags ?? "—"}</td><td>${rs(x.amount)}</td><td>${esc(x.worker || "Admin")}</td><td>${canChange(x) ? `<button type="button" class="secondary" onclick="edit('${x.k}','${x.id}')">Edit</button> <button type="button" class="danger" onclick="del('${x.k}','${x.id}')">Delete</button>` : "—"}</td></tr>`).join("") + "</table></div>" : '<div class="empty">Koi hisaab nahi</div>';
+}
+function clearExpense() { ["eid", "eperson", "eamount", "enote"].forEach(x => $(x).value = ""); $("edate").value = today(); $("etype").value = "Salary"; }
+function saveExpense() {
+  const date = $("edate").value, type = $("etype").value, amount = Number($("eamount").value), old = $("eid").value;
+  if (!date || amount <= 0) return alert("Tareekh aur raqam likhein");
+  const o = { id: old || id(), date, type, person: $("eperson").value.trim(), amount, note: $("enote").value.trim() };
+  const target = old ? D.expenses.find(y => y.id === old) : null, before = target ? { ...target } : null;
+  if (target) { if (!canChange(target)) return alert("Sirf apna kharcha edit ho sakta hai."); Object.assign(target, o); audit("Expense", "EDIT", target, before, target); }
+  else { const fresh = { ...o, worker: current }; D.expenses.push(fresh); audit("Expense", "CREATE", fresh, null, fresh); }
+  clearExpense(); save("Kharcha mehfooz ho gaya");
+}
+function renderExpenses() {
+  const month = $("expenseMonth")?.value || today().slice(0, 7), a = D.expenses.filter(x => x.date.startsWith(month)).sort((x, y) => y.date.localeCompare(x.date));
+  $("expenseList").innerHTML = "<p><b>Kul Kharchay: " + rs(sum(a, x => Number(x.amount || 0))) + "</b></p>" + (a.length ? '<div class="tablewrap"><table><tr><th>Tareekh</th><th>Qism</th><th>Tafseel</th><th>Raqam</th></tr>' + a.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.person || "—")} ${esc(x.note || "")}</td><td>${rs(x.amount)}</td></tr>`).join("") + "</table></div>" : '<p class="hint">Koi kharcha nahi</p>');
+}
+function addWorker() { const name = $("wname").value.trim(); if (!name) return alert("Naam likhein"); D.workers.push({ id: id(), name }); $("wname").value = ""; save("Kaarkun shamil ho gaya"); }
+function renderWorkers() { $("workerList").innerHTML = D.workers.map(x => `<p>${esc(x.name)}</p>`).join("") || "Koi kaarkun nahi"; }
+function renderActivity() {
+  if (!isAdmin()) return; const a = D.activity || [];
+  $("activityList").innerHTML = a.length ? '<div class="tablewrap"><table><tr><th>Waqt</th><th>Actor</th><th>Kaam</th><th>Record</th></tr>' + a.map(x => `<tr><td>${esc(new Date(x.at).toLocaleString())}</td><td><b>${esc(x.actor)}</b></td><td>${esc(x.action)} — ${esc(x.kind)}</td><td>${esc(x.recordId)}</td></tr>`).join("") + "</table></div>" : '<p class="empty">Koi activity nahi</p>';
+}
+
+function renderReports() {
+  const day = $("dailyDate").value || today(), month = $("monthlyMonth").value || today().slice(0, 7), weekDate = $("weeklyDate").value || day;
+  const salesFor = (a, b) => D.sale.filter(x => x.date >= a && x.date <= b), recvFor = (a, b) => D.receive.filter(x => x.date >= a && x.date <= b), buyFor = (a, b) => D.buy.filter(x => x.date >= a && x.date <= b);
+  const costOf = x => Number(x.cost ?? D.products.find(p => p.id === x.pid)?.cost ?? 0) * Number(x.bags || 0);
+  const stats = (s, r, b) => {
+    const sales = sum(s, x => Number(x.amount || 0)), cost = sum(s, costOf), credit = sum(s.filter(x => x.type === "credit"), x => Number(x.amount || 0));
+    const cash = sum(s.filter(x => x.type === "cash"), x => Number(x.amount || 0)), received = sum(r, x => Number(x.amount || 0)), purchase = sum(b, x => Number(x.amount || 0));
+    return { sales, bags: sum(s, x => Number(x.bags || 0)), credit, cash, received, cost, profit: sales - cost, totalCash: cash + received, cashVsPurchase: cash + received - purchase, buyBags: sum(b, x => Number(x.bags || 0)), buyAmount: purchase };
+  };
+  const outAt = d => sum(D.sale.filter(x => x.type === "credit" && x.date <= d), x => Number(x.amount || 0)) - sum(D.receive.filter(x => x.date <= d), x => Number(x.amount || 0));
+  const put = (k, v) => { if ($(k)) $(k).textContent = v; };
+  const d = stats(salesFor(day, day), recvFor(day, day), buyFor(day, day));
+  put("dBuyBags", d.buyBags); put("dBuyAmount", rs(d.buyAmount)); put("dSales", rs(d.sales)); put("dBags", d.bags); put("dCredit", rs(d.credit)); put("dCash", rs(d.cash)); put("dReceived", rs(d.received)); put("dProfit", rs(d.profit)); put("dProfit2", rs(d.profit)); put("dCost", rs(d.cost)); put("dTotalCash", rs(d.totalCash)); put("dCashVsPurchase", rs(d.cashVsPurchase)); put("dOutstanding", rs(d.credit - d.received)); put("dOutstandingEnd", rs(outAt(day)));
+  const dt = new Date(weekDate + "T12:00:00"), dow = (dt.getDay() + 6) % 7, mon = new Date(dt); mon.setDate(dt.getDate() - dow); const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const iso = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  const wa = iso(mon), wb = iso(sun), w = stats(salesFor(wa, wb), recvFor(wa, wb), buyFor(wa, wb));
+  put("weekRange", wa + " se " + wb + " tak"); put("wBuyBags", w.buyBags); put("wBuyAmount", rs(w.buyAmount)); put("wSales", rs(w.sales)); put("wBags", w.bags); put("wCredit", rs(w.credit)); put("wCash", rs(w.cash)); put("wReceived", rs(w.received)); put("wProfit", rs(w.profit)); put("wProfit2", rs(w.profit)); put("wCost", rs(w.cost)); put("wTotalCash", rs(w.totalCash)); put("wCashVsPurchase", rs(w.cashVsPurchase)); put("wOutstandingEnd", rs(outAt(wb)));
+  const ma = month + "-01", last = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0), mb = iso(last), m = stats(salesFor(ma, mb), recvFor(ma, mb), buyFor(ma, mb));
+  put("mBuyBags", m.buyBags); put("mBuyAmount", rs(m.buyAmount)); put("mSales", rs(m.sales)); put("mBags", m.bags); put("mCredit", rs(m.credit)); put("mCash", rs(m.cash)); put("mReceived", rs(m.received)); put("mProfit", rs(m.profit)); put("mProfit2", rs(m.profit)); put("mCost", rs(m.cost)); put("mTotalCash", rs(m.totalCash)); put("mCashVsPurchase", rs(m.cashVsPurchase)); put("mOutstandingEnd", rs(outAt(mb))); put("mOutstanding", rs(outAt(mb)));
+  const expSum = (a, b) => sum(D.expenses.filter(x => x.date >= a && x.date <= b), x => Number(x.amount || 0));
+  const de = expSum(day, day), we = expSum(wa, wb), me = expSum(ma, mb);
+  put("dExpenses", rs(de)); put("dNetProfit", rs(d.profit - de)); put("wExpenses", rs(we)); put("wNetProfit", rs(w.profit - we)); put("mExpenses", rs(me)); put("mNetProfit", rs(m.profit - me));
+}
+
+function render() {
+  const day = today(), sales = D.sale.filter(x => x.date === day);
+  const allCredit = sum(D.sale.filter(x => x.type === "credit"), x => Number(x.amount || 0));
+  const allReceived = sum(D.receive, x => Number(x.amount || 0));
+  $("topUdhar").textContent = rs(sum(sales.filter(x => x.type === "credit"), x => Number(x.amount || 0)));
+  $("topExpense").textContent = rs(sum(D.expenses.filter(x => x.date === day), x => Number(x.amount || 0)));
+  $("topBags").textContent = sum(sales, x => Number(x.bags || 0));
+  $("topSale").textContent = rs(sum(sales, x => Number(x.amount || 0)));
+  $("topAllCredit").textContent = rs(allCredit); $("topAllReceived").textContent = rs(allReceived); $("topOutstanding").textContent = rs(allCredit - allReceived);
+  fill($("bprod"), D.products); fill($("sprod"), D.products); fill($("scust"), D.customers, true); fill($("rcust"), D.customers, true);
+  renderCustomers(); renderStock(); renderProducts(); renderHistory(); renderWorkers(); renderMillKhata(); renderPresence();
+  $("nCust").textContent = D.customers.length; $("nBaqiMaal").textContent = D.products.reduce((s, x) => s + stock(x.id), 0);
+  $("nBuy").textContent = rs(sum(D.buy, x => Number(x.amount || 0))); $("nSale").textContent = rs(sum(D.sale, x => Number(x.amount || 0)));
+  $("dashBaqiMaal").innerHTML = D.products.map(x => `<p>${esc(x.name)}: <b>${stock(x.id)} Bags Baqi</b></p>`).join("");
+  if (!$("dailyDate").value) $("dailyDate").value = today();
+  if (!$("monthlyMonth").value) $("monthlyMonth").value = today().slice(0, 7);
+  if (!$("weeklyDate").value) $("weeklyDate").value = today();
+  if (!$("expenseMonth").value) $("expenseMonth").value = today().slice(0, 7);
+  renderExpenses(); renderReports(); renderActivity();
+  if (activeCustomerId && !$("customers").classList.contains("hidden") && D.customers.some(x => x.id === activeCustomerId)) showCustomerDetail(activeCustomerId);
+}
+
+Object.assign(window, { login, logout, tab, saveCustomer, clearCustomer, editCustomer, delCustomer, showCustomerDetail, closeCustomerDetail, calcBuy, calcSale, saveBuy, clearBuy, saveMillPayment, clearMillPayment, saveSale, clearSale, saveReceive, clearReceive, edit, del, saveProduct, clearProduct, editProduct, delProduct, saveExpense, clearExpense, addWorker, renderExpenses, renderReports, renderHistory, renderCustomers });
+
+window.__abtAfterLogin = function(name) {
+  current = name;
+  startPresenceLoop();
+  render();
+};
+
+async function initFirestore() {
+  if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === "YOUR_API_KEY") {
+    setSyncStatus("Local mode (config pending)");
+    return;
+  }
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    setSyncStatus("Signing in...");
+    signInAnonymously(auth).catch(() => setSyncStatus("Offline cache"));
+    onAuthStateChanged(auth, async user => {
+      if (!user) return;
+      try {
+        const db = getFirestore(app);
+        shopDocRef = doc(db, ...SHOP_DOC_PATH);
+        const snap = await getDoc(shopDocRef);
+        if (!snap.exists()) await setDoc(shopDocRef, DEFAULT_DATA());
+        if (!$("app")?.classList.contains("hidden")) startPresenceLoop();
+        onSnapshot(shopDocRef, docSnap => {
+          if (!docSnap.exists()) return;
+          D = normalizeData(docSnap.data());
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(D)); } catch (_) {}
+          setSyncStatus("Live Online");
+          render();
+        }, () => setSyncStatus("Offline cache"));
+      } catch (_) {
+        setSyncStatus("Offline cache");
+      }
+    });
+  } catch (_) {
+    setSyncStatus("Offline cache");
+  }
+}
+
+window.addEventListener("beforeunload", () => { if (!$("app")?.classList.contains("hidden")) pushPresence(false); });
+["bdate", "sdate", "rdate", "mpdate", "edate"].forEach(x => { if ($(x)) $(x).value = today(); });
+render();
+if (window.__pendingUser) login();
+initFirestore();
+</script></body></html>
