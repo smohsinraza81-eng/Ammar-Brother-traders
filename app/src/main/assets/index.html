@@ -27,6 +27,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
@@ -63,7 +64,4 @@ let current = "Admin", activeCustomerId = null, shopDocRef = null;
 function normalizeData(raw) {
   const base = DEFAULT_DATA();
   const x = Object.assign(base, raw || {});
-  ["customers", "buy", "sale", "receive", "workers", "millPayments", "expenses", "activity"].forEach(k => {
-    if (!Array.isArray(x[k])) x[k] = [];
-  });
-  if (!Array.isArray(x.products) || !x.products.length) 
+  ["customers", "buy", "sale", "receive", "workers", "millPayments", "expenses", "act
